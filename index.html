@@ -169,16 +169,20 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 <style>
 .ov{position:fixed;inset:0;background:rgba(20,10,5,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
 .ov[hidden]{display:none}
-.mdl{background:var(--card);border-radius:14px;width:min(860px,100%);display:flex;flex-direction:column;max-height:92vh}
+.mdl{background:var(--card);border-radius:14px;width:min(1000px,100%);display:flex;flex-direction:column;max-height:94vh}
 .mdl header{padding:16px 22px;background:var(--brown);color:#fff3d6;font-size:19px;font-weight:600;font-family:Lora,Georgia,serif;border-radius:14px 14px 0 0}
-#mbody{padding:18px 22px;overflow:auto;background:var(--bg)}
-#mbody h3{background:var(--redbg);color:var(--red);padding:7px 12px;border-radius:8px;font-size:15px!important;margin:12px 0 10px!important}
+#mbody{padding:14px 20px;overflow:auto;background:var(--bg)}
+#mbody h3{background:transparent;color:var(--red);padding:0 2px;font-size:14.5px!important;margin:10px 0 6px!important}
 #mfoot{background:var(--card);border-radius:0 0 14px 14px}
 #mfoot{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
 #merr{color:var(--neg);font-size:13px;flex-basis:100%}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px;margin-bottom:12px}
 .fld span{display:block;font-size:13.5px;color:light-dark(#5c3d24,#d9c2a5);font-weight:500;margin-bottom:4px}
-#mbody .fg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#mbody .fg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;gap:8px 12px;margin-bottom:10px}
+#mbody .fg.gcat{grid-template-columns:auto minmax(0,1fr)}#mbody .fg.gcat>.fld{grid-column:auto!important}
+#mbody .fg.g3{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}#mbody .fg.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fld span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hint{align-self:end;font-size:13px;color:var(--mut);padding-bottom:10px}
+@media(max-width:700px){#mbody .fg.gcat{grid-template-columns:1fr}#mbody .fg.g3,#mbody .fg.g4{grid-template-columns:1fr 1fr}#mbody .fg.g3>:first-child,.hint{grid-column:1/-1!important}}
 .lines{margin-bottom:12px}
 .ln{display:grid;grid-template-columns:minmax(0,3fr) minmax(70px,1fr) minmax(90px,1.3fr) 110px 36px;gap:8px;align-items:center;margin-bottom:6px}
 .ln.h{font-size:12px;color:var(--mut);margin-bottom:2px}
@@ -188,8 +192,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .calc div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--yel);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut)}
 .calc b{display:block;color:var(--ink);font-size:17px;font-weight:600}
 .pl{border:1px solid var(--line);border-left:5px solid var(--yel);border-radius:6px 12px 12px 6px;padding:12px;margin-bottom:10px;background:var(--card)}.pl:nth-child(even){border-left-color:var(--red)}.pl1{display:flex;gap:10px;margin-bottom:10px;align-items:center}.pln{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brown);color:#fff3d6;display:grid;place-items:center;font-weight:600;font-size:14px}.pl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}.plr{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:light-dark(#6b4a2a,#d9c2a5);background:var(--goldbg);border-radius:10px;padding:8px 12px}.plr b{color:var(--ink)}.plr .big{font-size:15px;color:var(--red)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1.5px solid light-dark(#cdb48c,#5a4330);background:light-dark(#fff,#1b130d);color:var(--ink);border-radius:99px;padding:8px 16px;font-size:15px;cursor:pointer;min-height:40px}.chip:hover{border-color:var(--red)}.chip.on{background:var(--brown);border-color:var(--brown);color:#fff3d6;font-weight:600}
-input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:6px 14px!important;min-height:36px!important;border:1.5px solid light-dark(#cdb48c,#5a4330);background:light-dark(#fff,#1b130d);color:var(--ink);border-radius:99px;padding:8px 16px;font-size:15px;cursor:pointer;min-height:40px}.chip:hover{border-color:var(--red)}.chip.on{background:var(--brown);border-color:var(--brown);color:#fff3d6;font-weight:600}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bad{border-color:var(--neg)!important;box-shadow:0 0 0 3px var(--negbg)}
+.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .x{width:36px;height:36px;border:0;background:transparent;cursor:pointer;color:var(--neg);font-size:20px;border-radius:6px}
 @media(max-width:600px){.ln{grid-template-columns:1fr 1fr 36px}.ln>:first-child{grid-column:1/-1}.ln.h{display:none}.ln .r{text-align:left!important}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
@@ -606,7 +611,7 @@ $('#modal').addEventListener('change',e=>{
 $('#modal').addEventListener('click',e=>{
   const el=e.target.closest('[data-ma]');if(!el||!M)return;const a=el.dataset.ma;
   if(a==='__close')return closeM();
-  if(a==='__save'){const err=M.save(M.d);if(err){$('#merr').textContent=err;return}closeM();return}
+  if(a==='__save'){const err=M.save(M.d);if(err){$('#merr').textContent=err;const f=/tên/i.test(err)?(M.d.no!==undefined&&/hợp đồng/i.test(err)?'no':'name'):null;const x=f&&$(`#mbody [data-f="${f}"]`);if(x){x.scrollIntoView({block:'center'});x.focus();x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),2500)}return}closeM();return}
   if(a==='__del'){if(!M.confirm){M.confirm=true;drawM();return}M.del();closeM();toast('Đã xóa');return}
   if(a==='__set'){setPath(M.d,el.dataset.k,el.dataset.v);if(M.onChange)M.onChange(M.d,el.dataset.k);drawM();return}
   M.acts[a](M.d,el.dataset);drawM();
@@ -628,12 +633,12 @@ function itemsEditor(path,items,withPrice){
 function productForm(p,dup){const init=p?{cat:'',w:0,wu:'g',pack:'',store:'',shelf:'',buyUnit:p.unit||'',conv:1,...clone(p)}:{id:uid(),name:'',group:'hang',cat:CATS.hang[0],w:500,wu:'g',pack:'Gói hút chân không',unit:'gói',buyUnit:'kg',conv:2,store:'Ngăn mát',shelf:'',price:0,minStock:5,note:''};if(dup&&p){init.id=uid();init.name=(init.name||'')+' (bản sao)';p=null}
   openM({col:'products',title:dup?'Nhân bản sản phẩm':p?'Sửa sản phẩm':'Thêm sản phẩm',d:init,
   onChange:(d,f)=>{if(f==='group'){d.cat=(CATS[d.group]||[])[0]||'';if(d.group==='baobi'){d.w=0;d.pack='Cái';d.unit='cái';d.store='Nhiệt độ thường'}}},
-  body:d=>`<div class="fg">${fld('Tên sản phẩm',inp('name',d.name,{ph:d.group==='hang'?'Lạp sườn hun mía':'Vali tre đan xanh lá'}),1)}${fldd('Nhóm',chips('group',d.group,Object.entries(GROUPS)))}${fldd(`Danh mục ${ROLE==='admin'?'<button type="button" class="btn sm" data-ma="editCats" style="min-height:26px;padding:0 10px;margin-left:8px;color:var(--red);border-color:var(--red)">Sửa danh mục</button>':''}`,chips('cat',d.cat,catsFor(d.group,d.cat)))}</div>
-  ${d.group==='hang'?`<h3 style="font-size:15px;margin:4px 0 8px">Định lượng và đóng gói</h3><div class="fg">${fld('Định lượng mỗi đơn vị',`<span style="display:flex;gap:6px">${inp('w',d.w,{n:1,al:'Định lượng'})}<select data-f="wu" aria-label="Đơn vị định lượng" style="width:90px">${opts(WU,d.wu)}</select></span>`)}${fld('Quy cách đóng gói',sel('pack',d.pack,opts(PACK,d.pack)))}${fld('Đơn vị bán',inp('unit',d.unit,{ph:'gói, hũ, chai…'}))}${fld('Bảo quản',sel('store',d.store,opts(STORE,d.store)))}${fld('Hạn sử dụng',inp('shelf',d.shelf,{ph:'6 tháng ngăn mát…'}))}</div>
-  <h3 style="font-size:15px;margin:4px 0 8px">Quy đổi khi nhập hàng</h3><div class="fg">${fld('Nhập hàng theo đơn vị',inp('buyUnit',d.buyUnit,{ph:'kg, lít, gói…'}))}${fld(`1 ${esc(d.buyUnit||'đơn vị nhập')} = bao nhiêu ${esc(d.unit||'đơn vị bán')}`,inp('conv',d.conv,{n:1}))}</div>
-  ${sugConv(d)&&sugConv(d)!==num(d.conv)?`<p style="margin:-4px 0 10px;font-size:14px" class="gold">Theo định lượng ${fm(d.w)}${esc(d.wu)}: 1 ${esc(d.buyUnit)} ≈ ${String(sugConv(d)).replace('.',',')} ${esc(d.unit)}. <button class="btn sm" data-ma="useSug">Dùng số này</button></p>`:`<p class="mut" style="margin:-4px 0 10px;font-size:13px">${d.buyUnit&&d.buyUnit===d.unit?`Nhập và bán cùng đơn vị (${esc(d.unit)}) thì để hệ số là 1.`:'Ví dụ nấm hương: nhập theo kg, 1 kg = 5 gói 200 g. App tự đổi số lượng nhập sang gói và tính giá vốn mỗi gói.'}</p>`}`:`<div class="fg">${fld('Đơn vị',inp('unit',d.unit,{ph:'cái, chiếc, bộ…'}))}${fld('Kích thước, mô tả',inp('shelf',d.shelf,{ph:'30×25×10 cm, đan tay…'}))}</div>`}
-  <div class="fg">${fld(d.group==='hang'?`Giá bán lẻ 1 ${esc(d.unit||'đơn vị')}${num(d.w)?' ('+fm(d.w)+' '+esc(d.wu||'g')+')':''} · đồng`:'Giá tính vào set (0 nếu đã gồm trong giá)',inp('price',d.price,{m:1,ph:'0'}))}${fld('Mức tồn tối thiểu',inp('minStock',d.minStock,{n:1}))}${fld('Ghi chú',inp('note',d.note,{ph:'Nguồn hàng, bản làng, mùa vụ…'}),1)}</div>
-  ${p?`<p class="mut" style="font-size:13px">Giá vốn bình quân hiện tại: ${fm(D.avg[p.id])} · tồn ${fm(D.stock[p.id])} ${esc(p.unit||'')}</p><button class="btn" data-ma="dupThis">Nhân bản sản phẩm này</button>`:''}`,
+  body:d=>{const H=d.group==='hang',u=esc(d.unit||'đơn vị'),sg=sugConv(d);return`<div class="fg g3">${fld('Tên sản phẩm',inp('name',d.name,{ph:H?'Lạp sườn hun mía':'Giỏ mây vuông'}))}${fld(H?`Giá bán lẻ / ${u}`:'Giá tính vào set',inp('price',d.price,{m:1,ph:'0'}))}${fld('Tồn tối thiểu',inp('minStock',d.minStock,{n:1}))}${fld(H?'Hạn sử dụng':'Kích thước, mô tả',inp('shelf',d.shelf,{ph:H?'6 tháng':'30×25 cm'}))}</div>
+  <div class="fg gcat">${fldd('Nhóm',chips('group',d.group,Object.entries(GROUPS)))}${fldd(`Danh mục ${ROLE==='admin'?'<button type="button" class="btn sm" data-ma="editCats" style="min-height:26px;padding:0 10px;margin-left:8px;color:var(--red);border-color:var(--red)">Sửa danh mục</button>':''}`,chips('cat',d.cat,catsFor(d.group,d.cat)))}</div>
+  ${H?`<h3>Định lượng, đóng gói</h3><div class="fg g4">${fld('Định lượng 1 '+u,`<span style="display:flex;gap:6px">${inp('w',d.w,{n:1,al:'Định lượng'})}<select data-f="wu" aria-label="Đơn vị định lượng" style="width:76px">${opts(WU,d.wu)}</select></span>`)}${fld('Đơn vị bán',inp('unit',d.unit,{ph:'gói, hũ, chai…'}))}${fld('Quy cách',sel('pack',d.pack,opts(PACK,d.pack)))}${fld('Bảo quản',sel('store',d.store,opts(STORE,d.store)))}</div>`:`<div class="fg g4">${fld('Đơn vị',inp('unit',d.unit,{ph:'cái, chiếc…'}))}</div>`}
+  <h3>Quy đổi khi nhập hàng</h3><div class="fg g4">${fld('Nhập theo đơn vị',inp('buyUnit',d.buyUnit,{ph:'kg, lít, gói…'}))}${fld(`1 ${esc(d.buyUnit||'đv nhập')} = ? ${u}`,inp('conv',d.conv,{n:1}))}<div class="hint" style="grid-column:span 2">${sg&&sg!==num(d.conv)?`<span class="gold">Theo định lượng: 1 ${esc(d.buyUnit)} ≈ <b>${String(sg).replace('.',',')} ${u}</b></span> <button class="btn sm" data-ma="useSug">Dùng số này</button>`:d.buyUnit&&d.buyUnit===d.unit?`Nhập và bán cùng đơn vị thì để hệ số là 1.`:`Ví dụ nấm hương: 1 kg = 5 gói 200 g.`}</div></div>
+  <div class="fg">${fld('Ghi chú',inp('note',d.note,{ph:'Nguồn hàng, bản làng, mùa vụ…'}),1)}</div>
+  ${p?`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span class="mut" style="font-size:13px">Giá vốn bình quân: <b>${fm(D.avg[p.id])}</b> đ/${u} · tồn ${fm(D.stock[p.id])} ${u}</span><button class="btn sm" data-ma="dupThis">Nhân bản sản phẩm này</button></div>`:''}`},
   save:d=>{if(!d.name.trim())return'Nhập tên sản phẩm';if(!(num(d.conv)>0))d.conv=1;if(!d.buyUnit)d.buyUnit=d.unit;save('products',d)},
   del:p?()=>del('products',p.id):null,acts:{dupThis:d=>{const c=clone(d);closeM();setTimeout(()=>productForm(c,true),0)},useSug:d=>{d.conv=sugConv(d)},editCats:()=>{saveDraft();const back={kind:M.kind,args:M.args,d:clone(M.d)};catForm(back)}}});if(dup)setTimeout(()=>{const e=$('#mbody [data-f=name]');if(e){e.focus();e.select()}},80)}
 
