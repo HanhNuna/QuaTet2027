@@ -552,6 +552,7 @@ function transferForm(t){openM({col:'transfers',title:t?'Sửa phiếu chuyển 
 
 /* ---------- render ---------- */
 function render(){
+  try{if(SB&&SBdirty)localStorage.setItem('xb-sb',JSON.stringify({SB,t:Date.now()}));else localStorage.removeItem('xb-sb')}catch(_){}
   D=derive();
   if(!ROLE)return;
   let v=location.hash.slice(1);if(!V[v]||!NAVR[ROLE].includes(v))v=NAVR[ROLE][0];
@@ -559,7 +560,6 @@ function render(){
   const ae=document.activeElement,fid=ae&&ae.id&&ae.id.startsWith('q-')?ae.id:null,pos=fid?ae.selectionStart:0;
   $('#main').innerHTML=V[v]();
   if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}
-  if(M)drawM(true);
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
@@ -568,15 +568,18 @@ const fld=(label,ctl,wide)=>`<label class="fld" ${wide?'style="grid-column:1/-1"
 const inp=(f,v,o={})=>`<input data-f="${f}" ${o.n?'data-n="1" type="number" step="any" inputmode="decimal"':`type="${o.t||'text'}"`} value="${esc(v??'')}" ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.list?`list="${o.list}"`:''} aria-label="${esc(o.al||o.ph||f)}">`;
 const sel=(f,v,html,al)=>`<select data-f="${f}" aria-label="${esc(al||f)}">${html}</select>`;
 function openM(m){M=m;M.confirm=false;drawM();setTimeout(()=>{const e=$('#mbody input,#mbody select');e&&e.focus()},30)}
-function closeM(){M=null;$('#modal').hidden=true}
+function closeM(){M=null;$('#modal').hidden=true;try{localStorage.removeItem('xb-draft')}catch(_){}}
+function saveDraft(){if(!M||!M.kind)return;try{localStorage.setItem('xb-draft',JSON.stringify({kind:M.kind,args:M.args,col:M.col,d:M.d,t:Date.now()}))}catch(_){}}
 function drawM(keep){
   if(!M){$('#modal').hidden=true;return}
+  saveDraft();
   const b=$('#mbody'),st=b.scrollTop;
   $('#modal').hidden=false;$('#mtitle').textContent=M.title;b.innerHTML=M.body(M.d);b.scrollTop=st;
   const w=!M.col||canW(M.col);
   $('#mfoot').innerHTML=`<div id="merr"></div>${M.del&&ROLE==='admin'?`<button class="btn danger" data-ma="__del">${M.confirm?'Bấm lần nữa để xóa hẳn':'Xóa'}</button>`:''}<span style="flex:1"></span>${w?'':'<span class="mut" style="font-size:13px">Chỉ xem, tài khoản này không sửa được mục này</span>'}<button class="btn" data-ma="__close">Đóng</button>${w?'<button class="btn pri" data-ma="__save">Lưu</button>':''}`;
 }
 function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
+$('#modal').addEventListener('input',e=>{const el=e.target.closest('[data-f]');if(!el||!M)return;setPath(M.d,el.dataset.f,el.dataset.n?num(el.value):el.value);saveDraft()});
 $('#modal').addEventListener('change',e=>{
   const el=e.target.closest('[data-f]');if(!el||!M)return;
   setPath(M.d,el.dataset.f,el.dataset.n?num(el.value):el.value);
@@ -584,14 +587,13 @@ $('#modal').addEventListener('change',e=>{
   setTimeout(()=>{const a=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.f:null;drawM();if(a){const x=document.querySelector(`#mbody [data-f="${CSS.escape(a)}"]`);if(x){x.focus();if(x.tagName==='INPUT'&&x.type!=='date'&&x.type!=='time'){try{x.select()}catch(_){}}}}},0);
 });
 $('#modal').addEventListener('click',e=>{
-  if(e.target.id==='modal'){closeM();return}
   const el=e.target.closest('[data-ma]');if(!el||!M)return;const a=el.dataset.ma;
   if(a==='__close')return closeM();
   if(a==='__save'){const err=M.save(M.d);if(err){$('#merr').textContent=err;return}closeM();return}
   if(a==='__del'){if(!M.confirm){M.confirm=true;drawM();return}M.del();closeM();toast('Đã xóa');return}
   M.acts[a](M.d,el.dataset);drawM();
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&M)closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&M&&M.confirmClose){closeM()}else if(e.key==='Escape'&&M){M.confirmClose=true;toast('Nhấn Esc lần nữa để đóng phiếu, hoặc bấm Đóng')}});
 
 const lineAct={
   add:(d,ds)=>{const arr=ds.path.split('.').reduce((t,k)=>t[k],d);arr.push(JSON.parse(ds.tpl))},
@@ -699,6 +701,15 @@ function adjustForm(a){openM({col:'adjust',title:a?'Sửa điều chỉnh kho':'
   save:d=>{if(!d.pid)return'Chọn mặt hàng';if(!num(d.qty))return'Nhập số lượng';save('adjust',d)},
   del:a?()=>del('adjust',a.id):null,acts:{}})}
 
+/* ---------- nháp phiếu ---------- */
+const FORMS={productForm,partnerForm,purchaseForm,orderForm,cashForm,contractForm,adjustForm,transferForm};
+for(const k in FORMS){const fn=FORMS[k];FORMS[k]=(...a)=>{fn(...a);if(M){M.kind=k;M.args=a.map(x=>x&&typeof x==='object'&&x.id&&M.col&&S[M.col][x.id]?{_ref:x.id}:x);saveDraft()}}}
+productForm=FORMS.productForm;partnerForm=FORMS.partnerForm;purchaseForm=FORMS.purchaseForm;orderForm=FORMS.orderForm;cashForm=FORMS.cashForm;contractForm=FORMS.contractForm;adjustForm=FORMS.adjustForm;transferForm=FORMS.transferForm;
+function restoreDraft(){
+  let x=null;try{x=JSON.parse(localStorage.getItem('xb-draft')||'null')}catch(_){}
+  if(x&&x.kind&&FORMS[x.kind]&&Date.now()-x.t<3*864e5){const args=(x.args||[]).map(a=>a&&a._ref?S[x.col]&&S[x.col][a._ref]:a);FORMS[x.kind](...args);if(M){M.d=x.d;drawM();toast('Đã mở lại phiếu bạn đang nhập dở')}}
+  try{const s=JSON.parse(localStorage.getItem('xb-sb')||'null');if(s&&s.SB&&Date.now()-s.t<3*864e5){SB=s.SB;SBdirty=true}}catch(_){}
+}
 /* ---------- thao tác ---------- */
 const A={
   newProduct:()=>productForm(),editProduct:ds=>productForm(S.products[ds.id]),
@@ -758,7 +769,7 @@ async function start(){
   $('#who').textContent=RNAME[ROLE];tick();
   $('#main').innerHTML='<p class="mut">Đang tải dữ liệu…</p>';
   try{await loadAll();$('#sync').textContent='Đã đồng bộ. Dữ liệu cập nhật trực tiếp giữa các máy.'}catch(e){$('#sync').textContent='Không tải được dữ liệu: '+(e.message||e)}
-  render();
+  render();restoreDraft();if(SBdirty)render();
   if(chan)db.removeChannel(chan);
   chan=db.channel('rec').on('postgres_changes',{event:'*',schema:'public',table:'records'},pl=>{const n=pl.new&&pl.new.col?pl.new:null,o=pl.old||{};if(pl.eventType==='DELETE'){if(S[o.col])delete S[o.col][o.id]}else if(n&&S[n.col]){S[n.col][n.id]={...n.data,id:n.id}}clearTimeout(start.t);start.t=setTimeout(render,150)}).subscribe();
 }
