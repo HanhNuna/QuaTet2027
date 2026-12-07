@@ -54,8 +54,9 @@ main{padding:20px clamp(14px,2.6vw,32px) 60px;max-width:1440px;width:100%}
 .tabs a.on{background:var(--card);color:var(--red);border-color:var(--line)}.tabs a:hover{color:var(--ink)}
 .tabs[hidden]{display:none}
 .nav .cnt{margin-left:auto;background:var(--yel);color:#3a1d0a;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px}.nav a.on .cnt{background:#3a1d0a;color:var(--yel)}
+.nav .sub{margin:2px 0 8px 27px;border-left:1px solid rgba(255,255,255,.18);padding-left:8px}.nav .sub a{padding:6px 10px;font-size:14px;color:#dcc39d;margin-bottom:1px}.nav .sub a:hover{color:#fff3d6}.nav .sub a.on{background:rgba(232,163,23,.18);color:var(--yel);font-weight:600}
 .nav .sec{font-size:11.5px;color:#c9a676;margin:14px 10px 4px;letter-spacing:.03em}
-@media(max-width:800px){.top{position:static}.crumb{font-size:17px}.clock{display:none}.nav .sec{display:none}}
+@media(max-width:800px){.nav .sub{display:none}.top{position:static}.crumb{font-size:17px}.clock{display:none}.nav .sec{display:none}}
 @media(max-width:800px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:5;padding:10px 10px 6px;border-right:0;border-bottom:0}.brand{padding:0 4px 8px}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}.nav a{margin:0;flex:none}.sync{display:none}}
 </style>
 <style>
@@ -252,17 +253,18 @@ hopdong:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
 baocao:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
 IC.set2='<path d="M4 9h16v11H4zM2 5h20v4H2zM12 5v15M12 5c-2-3-6-3-6 0M12 5c2-3 6-3 6 0"/>';
 const GRP=[
+ {t:'Tổng quan',ic:'tongquan',tabs:[['tongquan','Tổng quan mùa Tết']]},
  {t:'Bán hàng',ic:'banhang',tabs:[['banhang','Đơn hàng'],['donhang','Đơn cần đóng'],['lichgiao','Lịch giao']]},
- {t:'Khách hàng',ic:'khachhang',tabs:[['khachhang','Khách hàng'],['hopdong','Hợp đồng doanh nghiệp']]},
+ {t:'Khách hàng',ic:'khachhang',tabs:[['khachhang','Khách hàng'],['hopdong','Hợp đồng DN']]},
  {t:'Set quà mẫu',ic:'set2',tabs:[['setqua','Thiết kế set quà']]},
  {t:'Kho hàng',ic:'hanghoa',tabs:[['hanghoa','Sản phẩm, tồn kho'],['tonkho','Tồn kho'],['nhaphang','Nhập hàng'],['chuyenkho','Chuyển kho'],['ncc','Nhà cung cấp']]},
- {t:'Tài chính',ic:'thuchi',tabs:[['thuchi','Thu chi'],['baocao','Lãi lỗ'],['tongquan','Tổng quan']]}];
-const NAVR={admin:['banhang','donhang','lichgiao','khachhang','hopdong','setqua','hanghoa','nhaphang','chuyenkho','ncc','thuchi','baocao','tongquan'],donghang:['donhang','lichgiao','tonkho','chuyenkho']};NAVR.ketoan=NAVR.admin;
+ {t:'Tài chính',ic:'thuchi',tabs:[['thuchi','Thu chi'],['baocao','Lãi lỗ']]}];
+const NAVR={admin:['tongquan','banhang','donhang','lichgiao','khachhang','hopdong','setqua','hanghoa','nhaphang','chuyenkho','ncc','thuchi','baocao','tongquan'],donghang:['donhang','lichgiao','tonkho','chuyenkho']};NAVR.ketoan=NAVR.admin;
 const grpOf=v=>GRP.find(g=>g.tabs.some(t=>t[0]===v));
 function drawNav(v){
   const pend=vals('orders').filter(o=>o.status==='Mới'||o.status==='Đang đóng').length;
   $('#nav').innerHTML=GRP.map((g,i)=>{const ok=g.tabs.filter(t=>NAVR[ROLE].includes(t[0]));if(!ok.length)return'';const on=ok.some(t=>t[0]===v);
-    return`${i===0?'<div class="sec">Quy trình bán</div>':i===4?'<div class="sec">Quản lý</div>':''}<a href="#${ok[0][0]}" class="${on?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[g.ic]}</svg>${g.t}${i===0&&pend?`<span class="cnt" title="Đơn chưa đóng xong">${pend}</span>`:''}</a>`}).join('');
+    return`${i===1?'<div class="sec">Quy trình bán</div>':i===4?'<div class="sec">Kho và tài chính</div>':''}<a href="#${ok[0][0]}" class="${on?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[g.ic]}</svg>${g.t}${i===1&&pend?`<span class="cnt" title="Đơn chưa đóng xong">${pend}</span>`:''}</a>${ok.length>1?`<div class="sub">${ok.map(([k,t])=>`<a href="#${k}" class="${k===v?'on':''}">${t}</a>`).join('')}</div>`:''}`}).join('');
   const g=grpOf(v),ok=g.tabs.filter(t=>NAVR[ROLE].includes(t[0]));
   $('#tabs').hidden=ok.length<2;
   $('#tabs').innerHTML=ok.map(([k,t])=>`<a href="#${k}" class="${k===v?'on':''}">${t}</a>`).join('');
@@ -436,7 +438,8 @@ V.setqua=()=>{
   const k=sbCheck(SB),c=k.c,P=id=>S.products[id];
   const inSet=new Set(SB.items.map(i=>i.pid));
   const fq=(Q.sbq||'').toLowerCase();
-  const catalog=[['hang',CATS.hang],['baobi',CATS.baobi]].map(([g,cs])=>cs.map(cat=>{const ps=vals('products').filter(p=>p.group===g&&(p.cat||CATS[g][0])===cat&&(!fq||p.name.toLowerCase().includes(fq))).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)return'';
+  const allCats=g=>[...new Set([...(CATS[g]||[]),...vals('products').filter(p=>p.group===g).map(p=>p.cat||'Khác')])];
+  const catalog=[['hang',allCats('hang')],['baobi',allCats('baobi')]].map(([g,cs])=>cs.map(cat=>{const ps=vals('products').filter(p=>p.group===g&&(p.cat||'Khác')===cat&&(!fq||p.name.toLowerCase().includes(fq))).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)return'';
     return`<div class="ccat">${esc(cat)}</div>`+ps.map(p=>`<div class="citem ${inSet.has(p.id)?'in':''}"><div><b>${esc(p.name)}</b><small>${esc(pspec(p)||p.shelf||'')}${num(p.price)?' · '+fm(p.price)+' đ':''} · tồn ${fm(D.stock[p.id])}</small></div>${RO?'':`<button class="btn sm" data-a="sbAdd" data-id="${p.id}" aria-label="Thêm ${esc(p.name)}">${inSet.has(p.id)?'+1':'Thêm'}</button>`}</div>`).join('')}).join('')).join('');
   const row=i=>{const p=P(i.pid);if(!p)return'';const q=num(i.qty);return`<div class="sline"><div><b>${esc(p.name)}</b><small>${esc(pspec(p)||p.cat||'')}${num(p.price)?' · '+fm(p.price)+' đ':''}</small></div><div class="qty">${RO?`<b>${fm(q)}</b>`:`<button class="btn sm" data-a="sbQty" data-id="${p.id}" data-d="-1" aria-label="Bớt">−</button><b>${fm(q)}</b><button class="btn sm" data-a="sbQty" data-id="${p.id}" data-d="1" aria-label="Thêm">+</button>`}</div><span class="r">${fm(q*num(p.price))}</span>${RO?'':`<button class="x" data-a="sbRm" data-id="${p.id}" aria-label="Bỏ ${esc(p.name)}">×</button>`}</div>`};
   const dis=RO?'disabled':'';
@@ -559,7 +562,7 @@ function render(){
   try{if(SB&&SBdirty)localStorage.setItem('xb-sb',JSON.stringify({SB,t:Date.now()}));else localStorage.removeItem('xb-sb')}catch(_){}
   D=derive();
   if(!ROLE)return;
-  let v=location.hash.slice(1);if(!V[v]||!NAVR[ROLE].includes(v))v=NAVR[ROLE][0];
+  let v=location.hash.slice(1);if(!V[v]||!NAVR[ROLE].includes(v))v=NAVR[ROLE].includes('banhang')?'banhang':NAVR[ROLE][0];
   drawNav(v);
   const ae=document.activeElement,fid=ae&&ae.id&&ae.id.startsWith('q-')?ae.id:null,pos=fid?ae.selectionStart:0;
   $('#main').innerHTML=V[v]();
