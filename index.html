@@ -176,6 +176,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 4px}
 .calc div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--mut)}
 .calc b{display:block;color:var(--ink);font-size:15px;font-weight:600}
+.pl{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card)}.pl1{display:flex;gap:8px;margin-bottom:8px}.pl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.plr{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}.plr b{color:var(--ink)}
 .x{width:36px;height:36px;border:0;background:transparent;cursor:pointer;color:var(--neg);font-size:20px;border-radius:6px}
 @media(max-width:600px){.ln{grid-template-columns:1fr 1fr 36px}.ln>:first-child{grid-column:1/-1}.ln.h{display:none}.ln .r{text-align:left!important}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
@@ -186,7 +187,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 
 <script>
 {
-const COLS=['products','partners','purchases','sets','orders','contracts','cash','adjust'];
+const COLS=['products','partners','purchases','sets','orders','contracts','cash','adjust','transfers'];
 const S={};COLS.forEach(c=>S[c]={});
 let db=null,D=null,M=null,calM=null,calD=null;
 const Q={};
@@ -207,6 +208,12 @@ const vals=c=>Object.values(S[c]);
 const GROUPS={hang:'Nông sản',baobi:'Bao bì, tem mác'};
 const CATS={hang:['Thịt gác bếp','Lạp sườn, xúc xích','Đồ khô, nấm','Bún, gạo, ngũ cốc','Rượu, mật ong, đồ uống','Bánh, mứt, khác'],baobi:['Vỏ hộp, vali, giỏ','Phụ kiện trang trí','Tem nhãn, túi, giấy lót']};
 const BOX='Vỏ hộp, vali, giỏ';
+const WH={TQ:'Kho Tuyên Quang',HN:'Kho Hà Nội'},WHK=Object.keys(WH),WHS={TQ:'TQ',HN:'HN'};
+const whOf=x=>x&&WH[x.wh]?x.wh:'TQ';
+const convOf=p=>{const c=num(p&&p.conv);return c>0?c:1};
+const buOf=p=>(p&&p.buyUnit)||(p&&p.unit)||'';
+const sugConv=p=>{if(!p||!num(p.w))return 0;const bu=(p.buyUnit||'').toLowerCase();const w=num(p.w)*(p.wu==='kg'||p.wu==='l'?1000:1);const base=bu==='kg'||bu==='lít'||bu==='l'?1000:bu==='g'||bu==='ml'?1:0;return base?Math.floor(base/w*100)/100:0};
+const whTag=w=>`<span class="tag ${w==='HN'?'gold':''}">${WH[w]}</span>`;
 const WU=['g','kg','ml','l'];
 const PACK=['Gói hút chân không','Túi zip','Túi giấy kraft','Hũ thủy tinh','Chai thủy tinh','Hộp','Cái','Khác'];
 const STORE=['Nhiệt độ thường','Ngăn mát','Ngăn đông'];
@@ -240,9 +247,9 @@ const GRP=[
  {t:'Bán hàng',ic:'banhang',tabs:[['banhang','Đơn hàng'],['donhang','Đơn cần đóng'],['lichgiao','Lịch giao']]},
  {t:'Khách hàng',ic:'khachhang',tabs:[['khachhang','Khách hàng'],['hopdong','Hợp đồng doanh nghiệp']]},
  {t:'Set quà mẫu',ic:'set2',tabs:[['setqua','Thiết kế set quà']]},
- {t:'Kho hàng',ic:'hanghoa',tabs:[['hanghoa','Sản phẩm, tồn kho'],['tonkho','Tồn kho'],['nhaphang','Nhập hàng'],['ncc','Nhà cung cấp']]},
+ {t:'Kho hàng',ic:'hanghoa',tabs:[['hanghoa','Sản phẩm, tồn kho'],['tonkho','Tồn kho'],['nhaphang','Nhập hàng'],['chuyenkho','Chuyển kho'],['ncc','Nhà cung cấp']]},
  {t:'Tài chính',ic:'thuchi',tabs:[['thuchi','Thu chi'],['baocao','Lãi lỗ'],['tongquan','Tổng quan']]}];
-const NAVR={admin:['banhang','donhang','lichgiao','khachhang','hopdong','setqua','hanghoa','nhaphang','ncc','thuchi','baocao','tongquan'],donghang:['donhang','lichgiao','tonkho']};NAVR.ketoan=NAVR.admin;
+const NAVR={admin:['banhang','donhang','lichgiao','khachhang','hopdong','setqua','hanghoa','nhaphang','chuyenkho','ncc','thuchi','baocao','tongquan'],donghang:['donhang','lichgiao','tonkho','chuyenkho']};NAVR.ketoan=NAVR.admin;
 const grpOf=v=>GRP.find(g=>g.tabs.some(t=>t[0]===v));
 function drawNav(v){
   const pend=vals('orders').filter(o=>o.status==='Mới'||o.status==='Đang đóng').length;
@@ -266,7 +273,7 @@ const SB_URL='https://umkufrqbxjwxkcnlfyct.supabase.co',SB_KEY='sb_publishable_l
 const EMAIL={admin:'admin@quatet.app',ketoan:'ketoan@quatet.app',donghang:'donghang@quatet.app'};
 const RNAME={admin:'Quản trị',ketoan:'Kế toán',donghang:'Đóng hàng'};
 let ROLE=null;
-const WRITE={admin:COLS,ketoan:['purchases','cash','contracts','partners','adjust'],donghang:['adjust']};
+const WRITE={admin:COLS,ketoan:['purchases','cash','contracts','partners','adjust','transfers'],donghang:['adjust','transfers']};
 const canW=c=>!!ROLE&&WRITE[ROLE].includes(c);
 const chk=e=>{if(e&&e.error)throw e.error;return e};
 function save(col,o){if(!canW(col)){toast('Tài khoản này không có quyền sửa mục này');return}S[col][o.id]=o;render();persist(col,o.id,async()=>chk(await db.from('records').upsert({col,id:o.id,data:clone(o)})))}
@@ -275,24 +282,26 @@ async function setStatus(id,st){const o=S.orders[id];if(!o)return;S.orders[id]={
 
 /* ---------- tính toán ---------- */
 function derive(){
-  const inQ={},inV={},outQ={},adj={},avg={};
+  const inQ={},inV={},outQ={},adj={},avg={},sw={},res={};WHK.forEach(w=>sw[w]={});
+  const addW=(w,pid,q)=>{if(!sw[w])w='TQ';sw[w][pid]=(sw[w][pid]||0)+q};
   for(const p of vals('purchases')){
     const goods=(p.lines||[]).reduce((s,l)=>s+num(l.qty)*num(l.cost),0);
-    for(const l of p.lines||[]){if(!l.pid)continue;const v=num(l.qty)*num(l.cost);inQ[l.pid]=(inQ[l.pid]||0)+num(l.qty);inV[l.pid]=(inV[l.pid]||0)+v+(goods?num(p.ship)*v/goods:0)}
+    for(const l of p.lines||[]){if(!l.pid)continue;const v=num(l.qty)*num(l.cost);const q=num(l.qty)*(num(l.conv)>0?num(l.conv):convOf(S.products[l.pid]));inQ[l.pid]=(inQ[l.pid]||0)+q;inV[l.pid]=(inV[l.pid]||0)+v+(goods?num(p.ship)*v/goods:0);addW(whOf(p),l.pid,q)}
   }
   for(const id in inQ)avg[id]=inQ[id]?inV[id]/inQ[id]:0;
-  for(const a of vals('adjust'))adj[a.pid]=(adj[a.pid]||0)+num(a.qty);
+  for(const a of vals('adjust')){adj[a.pid]=(adj[a.pid]||0)+num(a.qty);addW(whOf(a),a.pid,num(a.qty))}
+  for(const t of vals('transfers'))for(const l of t.lines||[])if(l.pid&&t.from!==t.to){addW(t.from,l.pid,-num(l.qty));addW(t.to,l.pid,num(l.qty))}
   const paidRef={};
-  for(const c of vals('cash'))if(c.ref){const k=c.ref;paidRef[k]=(paidRef[k]||0)+(c.kind==='thu'?1:1)*num(c.amount)}
+  for(const c of vals('cash'))if(c.ref){const k=c.ref;paidRef[k]=(paidRef[k]||0)+num(c.amount)}
   const ord={};
   for(const o of vals('orders')){
     const r=orderCalc(o,avg);r.paid=paidRef['order:'+o.id]||0;r.debt=o.status==='Hủy'?0:r.total-r.paid;ord[o.id]=r;
-    if(o.status!=='Hủy')for(const[pid,q]of Object.entries(r.need))outQ[pid]=(outQ[pid]||0)+q;
+    if(o.status!=='Hủy')for(const[pid,q]of Object.entries(r.need)){outQ[pid]=(outQ[pid]||0)+q;addW(whOf(o),pid,-q);if(o.status!=='Đã giao')res[pid]=(res[pid]||0)+q}
   }
   const stock={};for(const p of vals('products'))stock[p.id]=(inQ[p.id]||0)-(outQ[p.id]||0)+(adj[p.id]||0);
   const pur={};for(const p of vals('purchases')){const t=(p.lines||[]).reduce((s,l)=>s+num(l.qty)*num(l.cost),0)+num(p.ship);pur[p.id]={total:t,paid:paidRef['purchase:'+p.id]||0}}
   const con={};for(const c of vals('contracts')){const os=vals('orders').filter(o=>o.contractId===c.id&&o.status!=='Hủy');const ot=os.reduce((s,o)=>s+ord[o.id].total,0);const value=num(c.value)?num(c.value)*(1+num(c.vat)/100):ot;const got=(paidRef['contract:'+c.id]||0)+os.reduce((s,o)=>s+ord[o.id].paid,0);con[c.id]={value,got,left:c.status==='Hủy'?0:value-got,orders:os.length}}
-  return{inQ,outQ,adj,avg,stock,ord,pur,con,paidRef};
+  return{inQ,outQ,adj,avg,stock,sw,res,ord,pur,con,paidRef};
 }
 function setCalc(items,disc,override,avg){
   let list=0,cost=0;
@@ -374,7 +383,7 @@ V.banhang=()=>{
   const t=today(),live=vals('orders').filter(o=>o.status!=='Hủy');
   const kp=`<div class="kpis"><div class="kpi"><span>Đơn hôm nay</span><b>${live.filter(o=>o.date===t).length}</b><small>${fm(live.filter(o=>o.date===t).reduce((s,o)=>s+D.ord[o.id].total,0))} đ</small></div><div class="kpi"><span>Chờ đóng</span><b class="${live.some(o=>o.status==='Mới'||o.status==='Đang đóng')?'gold':''}">${live.filter(o=>o.status==='Mới'||o.status==='Đang đóng').length}</b><small>${fm(live.filter(o=>o.status==='Mới'||o.status==='Đang đóng').reduce((s,o)=>s+D.ord[o.id].sets,0))} set</small></div><div class="kpi"><span>Giao hôm nay</span><b>${live.filter(o=>o.dDate===t&&o.status!=='Đã giao').length}</b><small>chưa giao</small></div><div class="kpi"><span>Doanh thu đã chốt</span><b>${fm(live.reduce((s,o)=>s+D.ord[o.id].total,0))}</b><small>${live.length} đơn · ${fm(live.reduce((s,o)=>s+D.ord[o.id].sets,0))} set</small></div><div class="kpi"><span>Khách còn nợ</span><b class="${live.some(o=>D.ord[o.id].debt>0)?'red':''}">${fm(live.reduce((s,o)=>s+Math.max(0,D.ord[o.id].debt),0))}</b></div></div>`;
   return head('Đơn hàng','Đơn lẻ và đơn doanh nghiệp, chọn set mẫu rồi thêm bớt món, thu tiền theo đơn',`${srch('banhang','Tìm mã đơn, khách…')}<select data-qs="st" style="width:auto"><option value="">Mọi trạng thái</option>${opts(STATUS,st)}</select><button class="btn pri" data-a="newOrder">Tạo đơn</button>`)+kp+
-  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Mã đơn</th><th>Ngày</th><th>Khách</th><th>Ngày giao</th><th class="r">Set / món</th><th class="r">Tổng tiền</th><th class="r">Đã thu</th><th class="r">Còn nợ</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(o=>{const r=D.ord[o.id];return`<tr><td><b>${esc(o.code)}</b>${o.contractId&&S.contracts[o.contractId]?`<br><span class="mut">HĐ ${esc(S.contracts[o.contractId].no)}</span>`:''}</td><td>${dmy(o.date)}</td><td>${esc(cname(o.customerId))}<br><span class="mut">${esc(o.channel||'')}</span></td><td>${dmy(o.dDate)} ${esc(o.dTime||'')}</td><td class="r">${r.sets} set${r.pcs?' + '+r.pcs+' món':''}</td><td class="r">${fm(r.total)}</td><td class="r">${fm(r.paid)}</td><td class="r ${r.debt>0?'red':''}">${fm(r.debt)}</td><td><select data-st="${o.id}" aria-label="Trạng thái" style="min-height:34px;padding:3px 8px;font-size:14px">${opts(ROLE==='admin'||o.status==='Hủy'?STATUS:STATUS.slice(0,4),o.status)}</select></td><td class="r"><button class="btn sm" data-a="editOrder" data-id="${o.id}">Sửa</button> ${r.debt>0?`<button class="btn sm" data-a="payOrder" data-id="${o.id}">Thu tiền</button>`:''}</td></tr>`}).join('')}</tbody></table>`:emp('Chưa có đơn nào',vals('orders').length?'Không có đơn khớp bộ lọc.':'Tạo đơn đầu tiên: chọn set mẫu rồi thêm, bớt món tùy khách.','<button class="btn pri" data-a="newOrder">Tạo đơn</button>')}</div>`;
+  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Mã đơn</th><th>Ngày</th><th>Khách</th><th>Ngày giao</th><th class="r">Set / món</th><th class="r">Tổng tiền</th><th class="r">Đã thu</th><th class="r">Còn nợ</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(o=>{const r=D.ord[o.id];return`<tr><td><b>${esc(o.code)}</b> ${whTag(whOf(o))}${o.contractId&&S.contracts[o.contractId]?`<br><span class="mut">HĐ ${esc(S.contracts[o.contractId].no)}</span>`:''}</td><td>${dmy(o.date)}</td><td>${esc(cname(o.customerId))}<br><span class="mut">${esc(o.channel||'')}</span></td><td>${dmy(o.dDate)} ${esc(o.dTime||'')}</td><td class="r">${r.sets} set${r.pcs?' + '+r.pcs+' món':''}</td><td class="r">${fm(r.total)}</td><td class="r">${fm(r.paid)}</td><td class="r ${r.debt>0?'red':''}">${fm(r.debt)}</td><td><select data-st="${o.id}" aria-label="Trạng thái" style="min-height:34px;padding:3px 8px;font-size:14px">${opts(ROLE==='admin'||o.status==='Hủy'?STATUS:STATUS.slice(0,4),o.status)}</select></td><td class="r"><button class="btn sm" data-a="editOrder" data-id="${o.id}">Sửa</button> ${r.debt>0?`<button class="btn sm" data-a="payOrder" data-id="${o.id}">Thu tiền</button>`:''}</td></tr>`}).join('')}</tbody></table>`:emp('Chưa có đơn nào',vals('orders').length?'Không có đơn khớp bộ lọc.':'Tạo đơn đầu tiên: chọn set mẫu rồi thêm, bớt món tùy khách.','<button class="btn pri" data-a="newOrder">Tạo đơn</button>')}</div>`;
 };
 
 V.lichgiao=()=>{
@@ -451,17 +460,17 @@ V.hanghoa=()=>{
   const adj=vals('adjust').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
   const cats=[...new Set(list.map(p=>(GROUPS[p.group]||'')+' · '+(p.cat||'Khác')))];
   const sv=list.reduce((s,p)=>s+Math.max(0,D.stock[p.id])*(D.avg[p.id]||0),0),low=list.filter(p=>D.stock[p.id]<=num(p.minStock)).length,np=list.filter(p=>!num(p.price)&&p.group==='hang').length;
-  return head('Sản phẩm và tồn kho','Mỗi sản phẩm có định lượng, quy cách đóng gói và giá bán lẻ cố định. Giá vốn bình quân tính từ các lần nhập.',`${srch('hanghoa','Tìm sản phẩm…')}<div class="seg">${[['','Tất cả'],['hang','Nông sản'],['baobi','Bao bì, tem mác']].map(([k,t])=>`<button class="${g===k?'on':''}" data-a="grp" data-g="${k}">${t}</button>`).join('')}</div><button class="btn" data-a="newAdjust">Kiểm kê, hao hụt</button><button class="btn pri" data-a="newProduct">Thêm sản phẩm</button>`)+
+  return head('Sản phẩm và tồn kho','Tồn từng kho đã trừ hàng của mọi đơn đã lên (kể cả đơn chưa giao), cộng trừ chuyển kho và hao hụt. Giá vốn bình quân tính theo đơn vị thành phẩm.',`${srch('hanghoa','Tìm sản phẩm…')}<div class="seg">${[['','Tất cả'],['hang','Nông sản'],['baobi','Bao bì, tem mác']].map(([k,t])=>`<button class="${g===k?'on':''}" data-a="grp" data-g="${k}">${t}</button>`).join('')}</div><button class="btn" data-a="newAdjust">Kiểm kê, hao hụt</button><button class="btn pri" data-a="newProduct">Thêm sản phẩm</button>`)+
   `<div class="kpis"><div class="kpi"><span>Sản phẩm</span><b>${list.length}</b><small>${list.filter(p=>p.group==='hang').length} nông sản · ${list.filter(p=>p.group==='baobi').length} bao bì</small></div><div class="kpi"><span>Giá trị tồn (giá vốn)</span><b>${fm(sv)}</b></div><div class="kpi"><span>Sắp hết hoặc thiếu</span><b class="${low?'red':''}">${low}</b></div><div class="kpi"><span>Nông sản chưa có giá bán</span><b class="${np?'gold':''}">${np}</b></div></div>
-  <div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Sản phẩm</th><th>Định lượng, quy cách</th><th>Bảo quản</th><th class="r">Giá bán</th><th class="r">Giá vốn BQ</th><th class="r">Đã nhập</th><th class="r">Đã bán / đóng</th><th class="r">Tồn</th><th></th></tr></thead><tbody>${cats.map(c=>`<tr class="grow"><td colspan="9">${esc(c)}</td></tr>`+list.filter(p=>(GROUPS[p.group]||'')+' · '+(p.cat||'Khác')===c).map(p=>{const s=D.stock[p.id],av=D.avg[p.id]||0;return`<tr><td><b>${esc(p.name)}</b>${p.note?`<br><span class="mut" style="font-size:13px">${esc(p.note)}</span>`:''}</td><td>${esc(pspec(p)||p.shelf||'')}${p.group==='hang'&&p.shelf?`<br><span class="mut" style="font-size:13px">HSD ${esc(p.shelf)}</span>`:''}</td><td>${esc(p.group==='hang'?p.store||'':'')}</td><td class="r ${!num(p.price)&&p.group==='hang'?'gold':''}">${num(p.price)?fm(p.price):p.group==='hang'?'Chưa có giá':'—'}</td><td class="r">${fm(av)}</td><td class="r">${fm(D.inQ[p.id])}</td><td class="r">${fm(D.outQ[p.id])}</td><td class="r ${s<0?'red':s<=num(p.minStock)?'gold':''}"><b>${fm(s)}</b> <span class="mut">${esc(p.unit||'')}</span></td><td class="r"><button class="btn sm" data-a="editProduct" data-id="${p.id}">Sửa</button></td></tr>`}).join('')).join('')}</tbody></table>`:emp('Chưa có sản phẩm','Thêm nông sản (có định lượng, giá bán cố định) và bao bì dùng để đóng set.','<button class="btn pri" data-a="newProduct">Thêm sản phẩm</button>')}</div>
-  ${adj.length?`<div class="card"><h2>Kiểm kê, hao hụt gần đây</h2><table class="stack"><thead><tr><th>Ngày</th><th>Sản phẩm</th><th class="r">Số lượng</th><th>Lý do</th><th></th></tr></thead><tbody>${adj.map(a=>`<tr><td>${dmy(a.date)}</td><td>${esc(pname(a.pid))}</td><td class="r ${num(a.qty)<0?'red':'ok'}">${num(a.qty)>0?'+':''}${fm(a.qty)}</td><td>${esc(a.reason||'')}</td><td class="r"><button class="btn sm" data-a="editAdjust" data-id="${a.id}">Sửa</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
+  <div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Sản phẩm</th><th>Định lượng, quy cách</th><th>Bảo quản</th><th class="r">Giá bán</th><th class="r">Giá vốn BQ</th>${WHK.map(w=>`<th class="r">${WH[w]}</th>`).join('')}<th class="r">Giữ cho đơn chưa giao</th><th class="r">Tổng tồn</th><th></th></tr></thead><tbody>${cats.map(c=>`<tr class="grow"><td colspan="${8+WHK.length}">${esc(c)}</td></tr>`+list.filter(p=>(GROUPS[p.group]||'')+' · '+(p.cat||'Khác')===c).map(p=>{const s=D.stock[p.id],av=D.avg[p.id]||0;return`<tr><td><b>${esc(p.name)}</b>${p.note?`<br><span class="mut" style="font-size:13px">${esc(p.note)}</span>`:''}</td><td>${esc(pspec(p)||p.shelf||'')}${p.group==='hang'&&p.shelf?`<br><span class="mut" style="font-size:13px">HSD ${esc(p.shelf)}</span>`:''}</td><td>${esc(p.group==='hang'?p.store||'':'')}</td><td class="r ${!num(p.price)&&p.group==='hang'?'gold':''}">${num(p.price)?fm(p.price):p.group==='hang'?'Chưa có giá':'—'}</td><td class="r">${fm(av)}</td>${WHK.map(w=>`<td class="r ${(D.sw[w][p.id]||0)<0?'red':''}">${fm(D.sw[w][p.id])}</td>`).join('')}<td class="r mut">${fm(D.res[p.id])}</td><td class="r ${s<0?'red':s<=num(p.minStock)?'gold':''}"><b>${fm(s)}</b> <span class="mut">${esc(p.unit||'')}</span></td><td class="r"><button class="btn sm" data-a="editProduct" data-id="${p.id}">Sửa</button></td></tr>`}).join('')).join('')}</tbody></table>`:emp('Chưa có sản phẩm','Thêm nông sản (có định lượng, giá bán cố định) và bao bì dùng để đóng set.','<button class="btn pri" data-a="newProduct">Thêm sản phẩm</button>')}</div>
+  ${adj.length?`<div class="card"><h2>Kiểm kê, hao hụt gần đây</h2><table class="stack"><thead><tr><th>Ngày</th><th>Kho</th><th>Sản phẩm</th><th class="r">Số lượng</th><th>Lý do</th><th></th></tr></thead><tbody>${adj.map(a=>`<tr><td>${dmy(a.date)}</td><td>${whTag(whOf(a))}</td><td>${esc(pname(a.pid))}</td><td class="r ${num(a.qty)<0?'red':'ok'}">${num(a.qty)>0?'+':''}${fm(a.qty)}</td><td>${esc(a.reason||'')}</td><td class="r"><button class="btn sm" data-a="editAdjust" data-id="${a.id}">Sửa</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
 };
 
 
 V.nhaphang=()=>{
   const list=vals('purchases').filter(p=>match('nhaphang',cname(p.supplierId),p.note,(p.lines||[]).map(l=>pname(l.pid)).join(' '))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  return head('Nhập hàng','Hàng lõi, giỏ, hộp, tem mác… phí vận chuyển được cộng vào giá vốn',`${srch('nhaphang','Tìm NCC, mặt hàng…')}<button class="btn pri" data-a="newPurchase">Tạo phiếu nhập</button>`)+
-  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Nhà cung cấp</th><th>Mặt hàng</th><th class="r">Phí vận chuyển</th><th class="r">Tổng tiền</th><th class="r">Đã trả</th><th class="r">Còn nợ</th><th></th></tr></thead><tbody>${list.map(p=>{const r=D.pur[p.id];return`<tr><td>${dmy(p.date)}</td><td>${esc(S.partners[p.supplierId]?.name||'—')}</td><td>${(p.lines||[]).map(l=>`${fm(l.qty)} ${esc(pname(l.pid))}`).join('<br>')}</td><td class="r">${fm(p.ship)}</td><td class="r">${fm(r.total)}</td><td class="r">${fm(r.paid)}</td><td class="r ${r.total-r.paid>0?'red':''}">${fm(r.total-r.paid)}</td><td class="r"><button class="btn sm" data-a="editPurchase" data-id="${p.id}">Sửa</button> ${r.total-r.paid>0?`<button class="btn sm" data-a="payPurchase" data-id="${p.id}">Trả tiền</button>`:''}</td></tr>`}).join('')}</tbody></table>`:emp('Chưa có phiếu nhập',vals('products').length?'Ghi lần nhập hàng đầu tiên để có tồn kho và giá vốn.':'Hãy thêm mặt hàng trước, rồi quay lại tạo phiếu nhập.','<button class="btn pri" data-a="newPurchase">Tạo phiếu nhập</button>')}</div>`;
+  return head('Nhập hàng','Nhập nông sản và bao bì vào từng kho. Số lượng tự quy đổi sang thành phẩm, phí vận chuyển được cộng vào giá vốn',`${srch('nhaphang','Tìm NCC, mặt hàng…')}<button class="btn pri" data-a="newPurchase">Tạo phiếu nhập</button>`)+
+  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Kho</th><th>Nhà cung cấp</th><th>Sản phẩm</th><th class="r">Phí vận chuyển</th><th class="r">Tổng tiền</th><th class="r">Đã trả</th><th class="r">Còn nợ</th><th></th></tr></thead><tbody>${list.map(p=>{const r=D.pur[p.id];return`<tr><td>${dmy(p.date)}</td><td>${whTag(whOf(p))}</td><td>${esc(S.partners[p.supplierId]?.name||'—')}</td><td>${(p.lines||[]).map(l=>{const pr=S.products[l.pid];const cv=num(l.conv)>0?num(l.conv):1;return`${fm(l.qty)} ${esc(pr?buOf(pr):'')} ${esc(pname(l.pid))}${cv!==1&&pr?` <span class="mut">(= ${fm(num(l.qty)*cv)} ${esc(pr.unit||'')})</span>`:''}`}).join('<br>')}</td><td class="r">${fm(p.ship)}</td><td class="r">${fm(r.total)}</td><td class="r">${fm(r.paid)}</td><td class="r ${r.total-r.paid>0?'red':''}">${fm(r.total-r.paid)}</td><td class="r"><button class="btn sm" data-a="editPurchase" data-id="${p.id}">Sửa</button> ${r.total-r.paid>0?`<button class="btn sm" data-a="payPurchase" data-id="${p.id}">Trả tiền</button>`:''}</td></tr>`}).join('')}</tbody></table>`:emp('Chưa có phiếu nhập',vals('products').length?'Ghi lần nhập hàng đầu tiên để có tồn kho và giá vốn.':'Hãy thêm mặt hàng trước, rồi quay lại tạo phiếu nhập.','<button class="btn pri" data-a="newPurchase">Tạo phiếu nhập</button>')}</div>`;
 };
 
 V.thuchi=()=>{
@@ -513,16 +522,29 @@ V.donhang=()=>{
   const st=Q.dst||'cho';
   const list=vals('orders').filter(o=>o.status!=='Hủy'&&(st==='all'||(st==='cho'?o.status!=='Đã giao':o.status==='Đã giao'))&&match('donhang',o.code,cname(o.customerId),o.dAddr,o.dRecv)).sort((a,b)=>((a.dDate||'9')+(a.dTime||'')).localeCompare((b.dDate||'9')+(b.dTime||'')));
   return head('Đơn cần đóng','Sắp xếp theo ngày giờ giao. Đổi trạng thái ngay trên từng đơn.',`${srch('donhang','Tìm mã đơn, khách, địa chỉ…')}<div class="seg">${[['cho','Chưa giao'],['xong','Đã giao'],['all','Tất cả']].map(([k,t])=>`<button class="${st===k?'on':''}" data-a="dst" data-k="${k}">${t}</button>`).join('')}</div>`)+
-  (list.length?list.map(o=>{const cu=S.partners[o.customerId];const late=o.dDate&&o.dDate<today()&&o.status!=='Đã giao';return`<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:0">${esc(o.code)} · ${esc(cname(o.customerId))}</h2><span class="${late?'red':'mut'}" style="font-size:14px">Giao ${dmy(o.dDate)||'chưa hẹn ngày'} ${esc(o.dTime||'')}${late?' · đã trễ hẹn':''}</span></div><select data-st="${o.id}" aria-label="Trạng thái" style="width:auto;min-width:140px">${opts(STATUS.slice(0,4),o.status)}</select></div>
+  (list.length?list.map(o=>{const cu=S.partners[o.customerId];const late=o.dDate&&o.dDate<today()&&o.status!=='Đã giao';return`<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:0">${esc(o.code)} · ${esc(cname(o.customerId))}</h2>${whTag(whOf(o))} <span class="${late?'red':'mut'}" style="font-size:14px">Giao ${dmy(o.dDate)||'chưa hẹn ngày'} ${esc(o.dTime||'')}${late?' · đã trễ hẹn':''}</span></div><select data-st="${o.id}" aria-label="Trạng thái" style="width:auto;min-width:140px">${opts(STATUS.slice(0,4),o.status)}</select></div>
   <p style="margin:8px 0;font-size:14px">${esc(o.dAddr||cu?.address||'Chưa có địa chỉ')}${o.dRecv?' · Người nhận: '+esc(o.dRecv):''}${cu?.phone?' · SĐT khách: '+esc(cu.phone):''}</p>
   <table class="stack"><thead><tr><th>Hàng cần đóng</th><th class="r">Số lượng</th><th>Gồm các món (cho 1 set)</th></tr></thead><tbody>${(o.lines||[]).map(l=>l.type==='set'?`<tr><td><b>${esc(l.name||'Set')}</b></td><td class="r">${fm(l.qty)} set</td><td>${(l.items||[]).map(i=>`${fm(i.qty)} × ${esc(pname(i.pid))}`).join('<br>')}</td></tr>`:`<tr><td>${esc(pname(l.pid))}</td><td class="r">${fm(l.qty)}</td><td class="mut">Hàng lẻ</td></tr>`).join('')}</tbody></table>${o.note?`<p class="gold" style="margin:8px 0 0;font-size:14px">Ghi chú: ${esc(o.note)}</p>`:''}</div>`}).join(''):`<div class="card">${emp('Không có đơn','Chưa có đơn nào khớp bộ lọc.')}</div>`);
 };
 V.tonkho=()=>{
-  const list=vals('products').filter(p=>match('tonkho',p.name)).sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name));
+  const list=vals('products').filter(p=>match('tonkho',p.name)).sort((a,b)=>(a.group==='hang'?0:1)-(b.group==='hang'?0:1)||a.name.localeCompare(b.name));
   const need={};for(const o of vals('orders'))if(o.status==='Mới'||o.status==='Đang đóng')for(const[p,q]of Object.entries(D.ord[o.id].need))need[p]=(need[p]||0)+q;
-  return head('Tồn kho','Số liệu theo số lượng. Hàng vỡ, hỏng thì bấm "Ghi hao hụt".',`${srch('tonkho','Tìm mặt hàng…')}<button class="btn pri" data-a="newAdjust">Ghi hao hụt</button>`)+
-  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Mặt hàng</th><th>Nhóm</th><th class="r">Tồn trên sổ</th><th class="r">Còn cần cho đơn chưa đóng</th></tr></thead><tbody>${list.map(p=>{const s=D.stock[p.id];return`<tr><td><b>${esc(p.name)}</b> <span class="mut">${esc(p.unit||'')}</span></td><td>${GROUPS[p.group]||''}</td><td class="r ${s<0?'red':s<=num(p.minStock)?'gold':''}"><b>${fm(s)}</b></td><td class="r">${fm(need[p.id])}</td></tr>`}).join('')}</tbody></table><p class="mut" style="font-size:13px">Tồn trên sổ đã trừ mọi đơn đã chốt. Số âm nghĩa là thiếu hàng, báo Quản trị nhập thêm.</p>`:emp('Chưa có mặt hàng','Quản trị cần khai báo hàng hóa trước.')}</div>`;
+  return head('Tồn kho','Số lượng còn lại ở từng kho, đã trừ hàng của mọi đơn đã lên. Hàng vỡ, hỏng thì bấm "Ghi hao hụt".',`${srch('tonkho','Tìm sản phẩm…')}<button class="btn" data-a="newTransfer">Chuyển kho</button><button class="btn pri" data-a="newAdjust">Ghi hao hụt</button>`)+
+  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Sản phẩm</th>${WHK.map(w=>`<th class="r">${WH[w]}</th>`).join('')}<th class="r">Tổng</th><th class="r">Cần cho đơn chưa đóng</th></tr></thead><tbody>${list.map(p=>{const s=D.stock[p.id];return`<tr><td><b>${esc(p.name)}</b> <span class="mut">${esc(pspec(p)||p.unit||'')}</span></td>${WHK.map(w=>`<td class="r ${(D.sw[w][p.id]||0)<0?'red':''}">${fm(D.sw[w][p.id])}</td>`).join('')}<td class="r ${s<0?'red':s<=num(p.minStock)?'gold':''}"><b>${fm(s)}</b></td><td class="r">${fm(need[p.id])}</td></tr>`}).join('')}</tbody></table><p class="mut" style="font-size:13px">Số âm nghĩa là đơn đã lên nhiều hơn hàng có trong kho đó: cần nhập thêm hoặc chuyển từ kho kia sang.</p>`:emp('Chưa có sản phẩm','Quản trị cần khai báo sản phẩm trước.')}</div>`;
 };
+V.chuyenkho=()=>{
+  const list=vals('transfers').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return head('Chuyển kho','Chuyển hàng giữa Kho Tuyên Quang và Kho Hà Nội. Tổng tồn không đổi, chỉ đổi nơi để hàng.',`<button class="btn pri" data-a="newTransfer">Tạo phiếu chuyển</button>`)+
+  `<div class="card scroll">${list.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Từ kho</th><th>Đến kho</th><th>Sản phẩm</th><th>Ghi chú</th><th></th></tr></thead><tbody>${list.map(t=>`<tr><td>${dmy(t.date)}</td><td>${whTag(t.from)}</td><td>${whTag(t.to)}</td><td>${(t.lines||[]).map(l=>`${fm(l.qty)} ${esc(S.products[l.pid]?.unit||'')} ${esc(pname(l.pid))}`).join('<br>')}</td><td>${esc(t.note||'')}</td><td class="r"><button class="btn sm" data-a="editTransfer" data-id="${t.id}">Sửa</button></td></tr>`).join('')}</tbody></table>`:emp('Chưa có phiếu chuyển kho','Ví dụ: chuyển 20 gói lạp sườn từ Kho Tuyên Quang về Kho Hà Nội để giao khách ở Hà Nội.','<button class="btn pri" data-a="newTransfer">Tạo phiếu chuyển</button>')}</div>`;
+};
+function transferForm(t){openM({col:'transfers',title:t?'Sửa phiếu chuyển kho':'Chuyển kho',d:t?clone(t):{id:uid(),date:today(),from:'TQ',to:'HN',lines:[{pid:'',qty:1}],note:''},
+  onChange:(d,f)=>{if(f==='from'&&d.to===d.from)d.to=WHK.find(w=>w!==d.from);if(f==='to'&&d.to===d.from)d.from=WHK.find(w=>w!==d.to)},
+  body:d=>`<div class="fg">${fld('Ngày',inp('date',d.date,{t:'date'}))}${fld('Từ kho',sel('from',d.from,opts(Object.entries(WH),d.from)))}${fld('Đến kho',sel('to',d.to,opts(Object.entries(WH),d.to)))}</div>
+  <div class="lines"><div class="ln h"><span>Sản phẩm</span><span>Số lượng</span><span>Đang có ở kho đi</span><span></span><span></span></div>${d.lines.map((l,i)=>{const pr=S.products[l.pid];const own=t&&t.from===d.from?(t.lines.find(x=>x.pid===l.pid)?.qty||0):0;const avail=(D.sw[d.from][l.pid]||0)+num(own);return`<div class="ln">${sel(`lines.${i}.pid`,l.pid,prodOpts(l.pid),'Sản phẩm')}${inp(`lines.${i}.qty`,l.qty,{n:1,al:'Số lượng'})}<span class="${pr&&num(l.qty)>avail?'red':'mut'}">${pr?fm(avail)+' '+esc(pr.unit||''):''}</span><span></span><button class="x" data-ma="rm" data-path="lines" data-i="${i}" aria-label="Xóa dòng">×</button></div>`}).join('')}<button class="btn sm" data-ma="add" data-path="lines" data-tpl='{"pid":"","qty":1}'>+ Thêm sản phẩm</button></div>
+  <div class="fg">${fld('Ghi chú',inp('note',d.note,{ph:'Người chở, xe, đơn hàng cần dùng…'}),1)}</div>`,
+  save:d=>{d.lines=d.lines.filter(l=>l.pid&&num(l.qty)>0);if(!d.lines.length)return'Thêm ít nhất một sản phẩm';if(d.from===d.to)return'Kho đi và kho đến phải khác nhau';save('transfers',d)},
+  del:t?()=>del('transfers',t.id):null,acts:lineAct})}
+
 /* ---------- render ---------- */
 function render(){
   D=derive();
@@ -577,14 +599,16 @@ function itemsEditor(path,items,withPrice){
 }
 
 /* sản phẩm */
-function productForm(p){openM({col:'products',title:p?'Sửa sản phẩm':'Thêm sản phẩm',d:p?{cat:'',w:0,wu:'g',pack:'',store:'',shelf:'',...clone(p)}:{id:uid(),name:'',group:'hang',cat:CATS.hang[0],w:500,wu:'g',pack:'Gói hút chân không',unit:'gói',store:'Ngăn mát',shelf:'',price:0,minStock:5,note:''},
+function productForm(p){openM({col:'products',title:p?'Sửa sản phẩm':'Thêm sản phẩm',d:p?{cat:'',w:0,wu:'g',pack:'',store:'',shelf:'',buyUnit:p.unit||'',conv:1,...clone(p)}:{id:uid(),name:'',group:'hang',cat:CATS.hang[0],w:500,wu:'g',pack:'Gói hút chân không',unit:'gói',buyUnit:'kg',conv:2,store:'Ngăn mát',shelf:'',price:0,minStock:5,note:''},
   onChange:(d,f)=>{if(f==='group'){d.cat=CATS[d.group][0];if(d.group==='baobi'){d.w=0;d.pack='Cái';d.unit='cái';d.store='Nhiệt độ thường'}}},
   body:d=>`<div class="fg">${fld('Tên sản phẩm',inp('name',d.name,{ph:d.group==='hang'?'Lạp sườn hun mía':'Vali tre đan xanh lá'}),1)}${fld('Nhóm',sel('group',d.group,opts(Object.entries(GROUPS),d.group)))}${fld('Danh mục',sel('cat',d.cat,opts(CATS[d.group]||[],d.cat)))}</div>
-  ${d.group==='hang'?`<h3 style="font-size:15px;margin:4px 0 8px">Định lượng và đóng gói</h3><div class="fg">${fld('Định lượng mỗi đơn vị',`<span style="display:flex;gap:6px">${inp('w',d.w,{n:1,al:'Định lượng'})}<select data-f="wu" aria-label="Đơn vị định lượng" style="width:90px">${opts(WU,d.wu)}</select></span>`)}${fld('Quy cách đóng gói',sel('pack',d.pack,opts(PACK,d.pack)))}${fld('Đơn vị bán',inp('unit',d.unit,{ph:'gói, hũ, chai…'}))}${fld('Bảo quản',sel('store',d.store,opts(STORE,d.store)))}${fld('Hạn sử dụng',inp('shelf',d.shelf,{ph:'6 tháng ngăn mát…'}))}</div>`:`<div class="fg">${fld('Đơn vị',inp('unit',d.unit,{ph:'cái, chiếc, bộ…'}))}${fld('Kích thước, mô tả',inp('shelf',d.shelf,{ph:'30×25×10 cm, đan tay…'}))}</div>`}
+  ${d.group==='hang'?`<h3 style="font-size:15px;margin:4px 0 8px">Định lượng và đóng gói</h3><div class="fg">${fld('Định lượng mỗi đơn vị',`<span style="display:flex;gap:6px">${inp('w',d.w,{n:1,al:'Định lượng'})}<select data-f="wu" aria-label="Đơn vị định lượng" style="width:90px">${opts(WU,d.wu)}</select></span>`)}${fld('Quy cách đóng gói',sel('pack',d.pack,opts(PACK,d.pack)))}${fld('Đơn vị bán',inp('unit',d.unit,{ph:'gói, hũ, chai…'}))}${fld('Bảo quản',sel('store',d.store,opts(STORE,d.store)))}${fld('Hạn sử dụng',inp('shelf',d.shelf,{ph:'6 tháng ngăn mát…'}))}</div>
+  <h3 style="font-size:15px;margin:4px 0 8px">Quy đổi khi nhập hàng</h3><div class="fg">${fld('Nhập hàng theo đơn vị',inp('buyUnit',d.buyUnit,{ph:'kg, lít, gói…'}))}${fld(`1 ${esc(d.buyUnit||'đơn vị nhập')} = bao nhiêu ${esc(d.unit||'đơn vị bán')}`,inp('conv',d.conv,{n:1}))}</div>
+  ${sugConv(d)&&sugConv(d)!==num(d.conv)?`<p style="margin:-4px 0 10px;font-size:14px" class="gold">Theo định lượng ${fm(d.w)}${esc(d.wu)}: 1 ${esc(d.buyUnit)} ≈ ${String(sugConv(d)).replace('.',',')} ${esc(d.unit)}. <button class="btn sm" data-ma="useSug">Dùng số này</button></p>`:`<p class="mut" style="margin:-4px 0 10px;font-size:13px">Ví dụ nấm hương: nhập theo kg, 1 kg = 5 gói 200 g. App tự đổi số lượng nhập sang gói và tính giá vốn mỗi gói.</p>`}`:`<div class="fg">${fld('Đơn vị',inp('unit',d.unit,{ph:'cái, chiếc, bộ…'}))}${fld('Kích thước, mô tả',inp('shelf',d.shelf,{ph:'30×25×10 cm, đan tay…'}))}</div>`}
   <div class="fg">${fld(d.group==='hang'?'Giá bán lẻ cố định':'Giá tính vào set (0 nếu đã gồm trong giá)',inp('price',d.price,{n:1}))}${fld('Mức tồn tối thiểu',inp('minStock',d.minStock,{n:1}))}${fld('Ghi chú',inp('note',d.note,{ph:'Nguồn hàng, bản làng, mùa vụ…'}),1)}</div>
   ${p?`<p class="mut" style="font-size:13px">Giá vốn bình quân hiện tại: ${fm(D.avg[p.id])} · tồn ${fm(D.stock[p.id])} ${esc(p.unit||'')}</p>`:''}`,
-  save:d=>{if(!d.name.trim())return'Nhập tên sản phẩm';save('products',d)},
-  del:p?()=>del('products',p.id):null,acts:{}})}
+  save:d=>{if(!d.name.trim())return'Nhập tên sản phẩm';if(!(num(d.conv)>0))d.conv=1;if(!d.buyUnit)d.buyUnit=d.unit;save('products',d)},
+  del:p?()=>del('products',p.id):null,acts:{useSug:d=>{d.conv=sugConv(d)}}})}
 
 /* đối tác */
 function partnerForm(p,role){openM({col:'partners',title:p?'Sửa thông tin':(role==='ncc'?'Thêm nhà cung cấp':'Thêm khách hàng'),d:p?clone(p):{id:uid(),name:'',role:role||'kh',ctype:'Khách lẻ',phone:'',address:'',taxId:'',note:''},
@@ -593,13 +617,19 @@ function partnerForm(p,role){openM({col:'partners',title:p?'Sửa thông tin':(r
   del:p?()=>del('partners',p.id):null,acts:{}})}
 
 /* phiếu nhập */
-function purchaseForm(p){const isNew=!p;openM({col:'purchases',title:p?'Sửa phiếu nhập':'Phiếu nhập hàng',d:p?{...clone(p),payNow:0,acct:'Tiền mặt'}:{id:uid(),date:today(),supplierId:'',lines:[{pid:'',qty:1,cost:0}],ship:0,note:'',payNow:0,acct:'Tiền mặt'},
-  body:d=>{const g=d.lines.reduce((s,l)=>s+num(l.qty)*num(l.cost),0);const paid=p?D.pur[p.id].paid:0;return`<div class="fg">${fld('Ngày nhập',inp('date',d.date,{t:'date'}))}${fld('Nhà cung cấp',sel('supplierId',d.supplierId,`<option value="">— Chọn —</option>`+opts(vals('partners').filter(x=>x.role==='ncc').map(x=>[x.id,x.name]),d.supplierId)))}${fld('Phí vận chuyển, bốc xếp',inp('ship',d.ship,{n:1}))}</div>
-  <div class="lines">${itemsEditor('lines',d.lines,true)}</div>
+function purchaseForm(p){const isNew=!p;openM({col:'purchases',title:p?'Sửa phiếu nhập':'Phiếu nhập hàng',d:p?{wh:'TQ',...clone(p),payNow:0,acct:'Tiền mặt'}:{id:uid(),date:today(),wh:'TQ',supplierId:'',lines:[{pid:'',qty:1,cost:0,conv:1}],ship:0,note:'',payNow:0,acct:'Tiền mặt'},
+  onChange:(d,f)=>{const m=f.match(/^lines\.(\d+)\.pid$/);if(m){const l=d.lines[+m[1]];l.conv=convOf(S.products[l.pid])}},
+  body:d=>{const g=d.lines.reduce((s,l)=>s+num(l.qty)*num(l.cost),0);const paid=p?D.pur[p.id].paid:0;
+  const rows=d.lines.map((l,i)=>{const pr=S.products[l.pid];const cv=num(l.conv)>0?num(l.conv):1;const q=num(l.qty)*cv;const unitCost=q?(num(l.qty)*num(l.cost)+(g?num(d.ship)*num(l.qty)*num(l.cost)/g:0))/q:0;
+    return`<div class="pl"><div class="pl1">${sel(`lines.${i}.pid`,l.pid,prodOpts(l.pid),'Sản phẩm')}<button class="x" data-ma="rm" data-path="lines" data-i="${i}" aria-label="Xóa dòng">×</button></div>
+    <div class="pl2"><label class="fld"><span>Số lượng nhập${pr?' ('+esc(buOf(pr))+')':''}</span>${inp(`lines.${i}.qty`,l.qty,{n:1,al:'Số lượng nhập'})}</label><label class="fld"><span>Đơn giá / ${esc(pr?buOf(pr):'đơn vị nhập')}</span>${inp(`lines.${i}.cost`,l.cost,{n:1,al:'Đơn giá nhập'})}</label><label class="fld"><span>1 ${esc(pr?buOf(pr):'đv nhập')} = ? ${esc(pr?pr.unit||'':'đv bán')}</span>${inp(`lines.${i}.conv`,l.conv,{n:1,al:'Hệ số quy đổi'})}</label>
+    <div class="plr"><span>Thành tiền <b>${fm(num(l.qty)*num(l.cost))}</b></span>${pr?`<span>Vào kho <b>${fm(q)} ${esc(pr.unit||'')}</b></span><span>Giá vốn <b>${fm(unitCost)} đ/${esc(pr.unit||'')}</b></span>`:''}</div></div></div>`}).join('');
+  return`<div class="fg">${fld('Ngày nhập',inp('date',d.date,{t:'date'}))}${fld('Nhập vào kho',sel('wh',d.wh,opts(Object.entries(WH),d.wh)))}${fld('Nhà cung cấp',sel('supplierId',d.supplierId,`<option value="">— Chọn —</option>`+opts(vals('partners').filter(x=>x.role==='ncc').map(x=>[x.id,x.name]),d.supplierId)))}${fld('Phí vận chuyển, bốc xếp',inp('ship',d.ship,{n:1}))}</div>
+  <div class="lines">${rows}<button class="btn sm" data-ma="add" data-path="lines" data-tpl='{"pid":"","qty":1,"cost":0,"conv":1}'>+ Thêm dòng</button><p class="mut" style="font-size:13px;margin:8px 0 0">Nhập theo đơn vị bạn mua (kg, lít…). App đổi sang đơn vị thành phẩm (gói, hũ…) theo hệ số, rồi tính giá vốn mỗi gói, đã gồm phí vận chuyển.</p></div>
   <div class="calc"><div>Tiền hàng<b>${fm(g)}</b></div><div>Tổng phiếu<b>${fm(g+num(d.ship))}</b></div><div>Đã trả trước đó<b>${fm(paid)}</b></div><div>Còn nợ<b>${fm(g+num(d.ship)-paid-num(d.payNow))}</b></div></div>
   <div class="fg">${fld('Trả NCC lần này',inp('payNow',d.payNow,{n:1}))}${fld('Từ quỹ',sel('acct',d.acct,opts(ACCTS,d.acct)))}${fld('Ghi chú',inp('note',d.note,{ph:'Số hóa đơn, lô, hạn dùng…'}),1)}</div>
-  ${vals('partners').some(x=>x.role==='ncc')?'':'<p class="mut" style="font-size:13px">Chưa có nhà cung cấp, thêm ở trang Khách hàng, NCC.</p>'}`},
-  save:d=>{d.lines=d.lines.filter(l=>l.pid&&num(l.qty));if(!d.lines.length)return'Thêm ít nhất một mặt hàng';const{payNow,acct,...o}=d;save('purchases',o);if(num(payNow)>0)save('cash',{id:uid(),date:o.date,kind:'chi',cat:'Trả nhà cung cấp',amount:num(payNow),acct,ref:'purchase:'+o.id,note:'Trả tiền hàng'})},
+  ${vals('partners').some(x=>x.role==='ncc')?'':'<p class="mut" style="font-size:13px">Chưa có nhà cung cấp, thêm ở Kho hàng → Nhà cung cấp.</p>'}`},
+  save:d=>{d.lines=d.lines.filter(l=>l.pid&&num(l.qty));if(!d.lines.length)return'Thêm ít nhất một sản phẩm';d.lines.forEach(l=>{if(!(num(l.conv)>0))l.conv=1});const{payNow,acct,...o}=d;save('purchases',o);if(num(payNow)>0)save('cash',{id:uid(),date:o.date,kind:'chi',cat:'Trả nhà cung cấp',amount:num(payNow),acct,ref:'purchase:'+o.id,note:'Trả tiền hàng'})},
   del:p?()=>del('purchases',p.id):null,acts:lineAct})}
 
 /* set mẫu */
@@ -618,16 +648,21 @@ function setForm(s,dup){openM({col:'sets',title:s&&!dup?'Sửa set mẫu':'Tạo
 function nextCode(){let mx=0;for(const o of vals('orders')){const n=parseInt(String(o.code||'').replace(/\D/g,''));if(n>mx)mx=n}return'DH'+String(mx+1).padStart(4,'0')}
 function orderForm(o,contractId){
   const c0=contractId&&S.contracts[contractId];
-  openM({col:'orders',title:o?'Đơn '+o.code:'Tạo đơn bán',d:o?{...clone(o),payNow:0,acct:'Ngân hàng',tpl:''}:{id:uid(),code:nextCode(),date:today(),customerId:c0?c0.customerId:'',channel:c0?'Doanh nghiệp':'Tại cửa hàng',contractId:contractId||'',dDate:c0?c0.deliveryDate||'':'',dTime:'',dAddr:'',dRecv:'',status:'Mới',lines:[],extraDisc:0,shipFee:0,note:'',payNow:0,acct:'Ngân hàng',tpl:''},
+  openM({col:'orders',title:o?'Đơn '+o.code:'Tạo đơn bán',d:o?{wh:'TQ',...clone(o),payNow:0,acct:'Ngân hàng',tpl:''}:{id:uid(),code:nextCode(),date:today(),customerId:c0?c0.customerId:'',channel:c0?'Doanh nghiệp':'Tại cửa hàng',contractId:contractId||'',dDate:c0?c0.deliveryDate||'':'',dTime:'',dAddr:'',dRecv:'',status:'Mới',wh:(vals('orders').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).wh||'TQ',lines:[],extraDisc:0,shipFee:0,note:'',payNow:0,acct:'Ngân hàng',tpl:''},
   onChange:(d,f)=>{if(f==='customerId'){const cu=S.partners[d.customerId];if(cu&&!d.dAddr)d.dAddr=cu.address||'';if(cu&&cu.ctype==='Doanh nghiệp')d.channel='Doanh nghiệp';if(cu&&cu.ctype==='Cộng tác viên')d.channel='Cộng tác viên'}},
   body:d=>{const r=orderCalc(d,D.avg);const paid=o?D.ord[o.id].paid:0;
+  const back=o&&o.status!=='Hủy'&&whOf(o)===d.wh?D.ord[o.id].need:{};
+  const short=d.status==='Hủy'?[]:Object.entries(r.need).map(([pid,q])=>{const have=(D.sw[d.wh][pid]||0)+(back[pid]||0);return have<q?[pid,q-have]:null}).filter(Boolean);
   return`<div class="fg">${fld('Mã đơn',inp('code',d.code))}${fld('Ngày đặt',inp('date',d.date,{t:'date'}))}${fld('Khách hàng',sel('customerId',d.customerId,`<option value="">Khách vãng lai</option>`+opts(vals('partners').filter(x=>x.role==='kh').sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name+' · '+(x.ctype||'')]),d.customerId)))}${fld('Kênh bán',sel('channel',d.channel,opts(CHANNELS,d.channel)))}${fld('Thuộc hợp đồng',sel('contractId',d.contractId,`<option value="">Không</option>`+opts(vals('contracts').filter(c=>!d.customerId||c.customerId===d.customerId).map(c=>[c.id,'HĐ '+c.no]),d.contractId)))}${fld('Trạng thái',sel('status',d.status,opts(STATUS,d.status)))}</div>
   <div class="fg">${fld('Ngày giao',inp('dDate',d.dDate,{t:'date'}))}${fld('Giờ giao',inp('dTime',d.dTime,{t:'time'}))}${fld('Người nhận',inp('dRecv',d.dRecv,{ph:'Tên, SĐT người nhận'}))}${fld('Địa chỉ giao',inp('dAddr',d.dAddr,{ph:'Có thể ghi nhiều điểm giao'}),1)}</div>
+  <div class="fg">${fld('Xuất hàng từ kho',sel('wh',d.wh,opts(Object.entries(WH),d.wh)))}</div>
   <h3 style="font-size:15px;margin:6px 0 8px">Hàng trong đơn</h3>
   ${d.lines.map((l,i)=>l.type==='set'?`<div class="setline"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Set ${i+1}</b><button class="x" data-ma="rmLine" data-i="${i}" aria-label="Bỏ set">×</button></div>${setBody(l,`lines.${i}.`,true)}</div>`:`<div class="setline"><div class="ln">${sel(`lines.${i}.pid`,l.pid,prodOpts(l.pid,'hang'),'Mặt hàng lẻ')}${inp(`lines.${i}.qty`,l.qty,{n:1,al:'Số lượng'})}${inp(`lines.${i}.price`,l.price,{n:1,ph:'Giá: '+fm(S.products[l.pid]?.price),al:'Giá bán'})}<span class="r">${fm(num(l.qty)*(l.price!==''&&l.price!=null?num(l.price):num(S.products[l.pid]?.price)))}</span><button class="x" data-ma="rmLine" data-i="${i}" aria-label="Bỏ dòng">×</button></div></div>`).join('')}
   <div class="tools" style="margin-bottom:12px"><select data-f="tpl" style="width:auto;min-width:180px" aria-label="Set mẫu"><option value="">Chọn set mẫu…</option>${opts(vals('sets').map(s=>[s.id,s.name]),d.tpl)}</select><button class="btn sm" data-ma="addTpl">+ Thêm set từ mẫu</button><button class="btn sm" data-ma="addSet">+ Set tự ghép</button><button class="btn sm" data-ma="addItem">+ Hàng lẻ</button></div>
   <div class="fg">${fld('Giảm thêm cho cả đơn',inp('extraDisc',d.extraDisc,{n:1}))}${fld('Phí ship thu của khách',inp('shipFee',d.shipFee,{n:1}))}${fld('Thu tiền lần này',inp('payNow',d.payNow,{n:1}))}${fld('Vào quỹ',sel('acct',d.acct,opts(ACCTS,d.acct)))}</div>
   <div class="calc"><div>Tổng đơn<b>${fm(r.total)}</b></div><div>Giá vốn<b>${fm(r.cost)}</b></div><div>Lãi gộp<b class="${r.total-r.cost<0?'red':'ok'}">${fm(r.total-r.cost)}</b></div><div>Đã thu trước<b>${fm(paid)}</b></div><div>Còn nợ<b>${fm(r.total-paid-num(d.payNow))}</b></div></div>
+  ${short.length?`<div class="warns" style="margin:6px 0"><p class="red">✕ ${WH[d.wh]} không đủ: ${short.map(([pid,q])=>`${esc(pname(pid))} thiếu ${fm(q)} ${esc(S.products[pid]?.unit||'')}`).join('; ')}. Vẫn lưu được, tồn sẽ âm cho đến khi nhập thêm hoặc chuyển kho.</p></div>`:''}
+  <p class="mut" style="font-size:13px;margin:4px 0 10px">Hàng trong đơn được trừ khỏi ${WH[d.wh]} ngay khi lưu, kể cả khi đơn chưa giao. Chuyển đơn sang Hủy thì hàng tự trả lại kho.</p>
   <div class="fg">${fld('Ghi chú',inp('note',d.note,{ph:'Thiệp chúc, in logo, yêu cầu riêng…'}),1)}</div>`},
   save:d=>{d.lines=d.lines.filter(l=>l.type==='set'?(l.items=l.items.filter(i=>i.pid&&num(i.qty))).length&&num(l.qty):l.pid&&num(l.qty));if(!d.lines.length)return'Đơn cần ít nhất một set hoặc một món';const{payNow,acct,tpl,...x}=d;save('orders',x);if(num(payNow)>0)save('cash',{id:uid(),date:today(),kind:'thu',cat:'Thu bán hàng',amount:num(payNow),acct,ref:'order:'+x.id,note:'Thu tiền đơn '+x.code})},
   del:o?()=>del('orders',o.id):null,
@@ -654,8 +689,8 @@ function contractForm(c){openM({col:'contracts',title:c?'Sửa hợp đồng':'T
   del:c?()=>del('contracts',c.id):null,acts:lineAct})}
 
 /* kiểm kê */
-function adjustForm(a){openM({col:'adjust',title:a?'Sửa điều chỉnh kho':'Kiểm kê, hao hụt',d:a?clone(a):{id:uid(),date:today(),pid:'',qty:-1,reason:'Vỡ, hỏng'},
-  body:d=>`<div class="fg">${fld('Ngày',inp('date',d.date,{t:'date'}))}${fld('Mặt hàng',sel('pid',d.pid,prodOpts(d.pid)))}${fld('Số lượng (âm = mất, hỏng; dương = thừa khi kiểm)',inp('qty',d.qty,{n:1}))}${fld('Lý do',inp('reason',d.reason,{ph:'Vỡ khi vận chuyển, hết hạn, khách trả…'}),1)}</div>${d.pid?`<p class="mut" style="font-size:13px">Tồn trên sổ hiện tại: ${fm(D.stock[d.pid])}. Giá trị hao hụt tính theo giá vốn ${fm(D.avg[d.pid])} / đơn vị.</p>`:''}`,
+function adjustForm(a){openM({col:'adjust',title:a?'Sửa điều chỉnh kho':'Kiểm kê, hao hụt',d:a?{wh:'TQ',...clone(a)}:{id:uid(),date:today(),wh:'TQ',pid:'',qty:-1,reason:'Vỡ, hỏng'},
+  body:d=>`<div class="fg">${fld('Ngày',inp('date',d.date,{t:'date'}))}${fld('Kho',sel('wh',d.wh,opts(Object.entries(WH),d.wh)))}${fld('Mặt hàng',sel('pid',d.pid,prodOpts(d.pid)))}${fld('Số lượng (âm = mất, hỏng; dương = thừa khi kiểm)',inp('qty',d.qty,{n:1}))}${fld('Lý do',inp('reason',d.reason,{ph:'Vỡ khi vận chuyển, hết hạn, khách trả…'}),1)}</div>${d.pid?`<p class="mut" style="font-size:13px">Tồn ${WH[d.wh]} hiện tại: ${fm(D.sw[d.wh][d.pid])}. Giá trị hao hụt tính theo giá vốn ${fm(D.avg[d.pid])} / đơn vị.</p>`:''}`,
   save:d=>{if(!d.pid)return'Chọn mặt hàng';if(!num(d.qty))return'Nhập số lượng';save('adjust',d)},
   del:a?()=>del('adjust',a.id):null,acts:{}})}
 
@@ -680,8 +715,9 @@ const A={
     const t=rows.map(r=>r.map(q).join(',')).join('\n');
     navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép, dán vào Excel hoặc Google Sheets'),()=>toast('Trình duyệt không cho sao chép'))}
 };
-const ACOL={sbNew:'sets',sbAdd:'sets',sbQty:'sets',sbRm:'sets',sbSave:'sets',sbDup:'sets',sbDel:'sets',newProduct:'products',newPartner:'partners',newPurchase:'purchases',newSet:'sets',dupSet:'sets',newOrder:'orders',newCash:'cash',payOrder:'cash',payPurchase:'cash',payContract:'cash',newContract:'contracts',newAdjust:'adjust'};
+const ACOL={newTransfer:'transfers',sbNew:'sets',sbAdd:'sets',sbQty:'sets',sbRm:'sets',sbSave:'sets',sbDup:'sets',sbDel:'sets',newProduct:'products',newPartner:'partners',newPurchase:'purchases',newSet:'sets',dupSet:'sets',newOrder:'orders',newCash:'cash',payOrder:'cash',payPurchase:'cash',payContract:'cash',newContract:'contracts',newAdjust:'adjust'};
 A.dst=ds=>{Q.dst=ds.k;render()};
+A.newTransfer=()=>transferForm();A.editTransfer=ds=>transferForm(S.transfers[ds.id]);
 A.sbSel=ds=>{SB=clone(S.sets[ds.id]);SBdirty=false;render()};
 A.sbNew=()=>{SB={id:uid(),name:'Set quà mới',items:[],disc:10,price:0,labor:0,note:'',_new:true};SBdirty=true;render()};
 A.sbAdd=ds=>{const it=SB.items.find(i=>i.pid===ds.id);const p=S.products[ds.id];if(it)it.qty=num(it.qty)+1;else{if(isBox(p))SB.items=SB.items.filter(i=>!isBox(S.products[i.pid]));SB.items.push({pid:ds.id,qty:1})}SBdirty=true;render()};
