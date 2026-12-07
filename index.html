@@ -12,7 +12,7 @@
    PICTURE: bảng số và lịch giao là hình chính, đỏ son làm điểm nhấn
    COLOUR and TYPE: giấy ngà, đỏ son, vàng kim nhỏ; Be Vietnam Pro
    LAYOUT: thanh mục lục trái, trang nghiệp vụ phải; dưới 800px mục lục lên trên */
-:root{color-scheme:light dark;--bg:light-dark(#fbf5e6,#17100b);--card:light-dark(#fffdf8,#221811);--ink:light-dark(#3a2110,#f3e6d3);--mut:light-dark(#86684f,#bba28a);--line:light-dark(#ecdcc0,#3b2a1d);--red:light-dark(#6b3a1a,#e8b04a);--redbg:light-dark(#fbebc4,#3a2a12);--gold:light-dark(#9a6200,#f0c060);--goldbg:light-dark(#fbefd0,#33280f);--ok:light-dark(#2f6b2a,#8fd18a);--okbg:light-dark(#e6f2dc,#1c2e18);--soft:light-dark(#f6ecd8,#2c2018);--neg:light-dark(#b3261e,#ff8f80);--negbg:light-dark(#fbe6e2,#3b1d19);--yel:#e8a317;--brown:#4a2511;--cream:#fbe9be}
+:root{color-scheme:light dark;--bg:light-dark(#fbf5e6,#17100b);--card:light-dark(#ffffff,#221811);--ink:light-dark(#3a2110,#f3e6d3);--mut:light-dark(#86684f,#bba28a);--line:light-dark(#e6d3b3,#3b2a1d);--red:light-dark(#6b3a1a,#e8b04a);--redbg:light-dark(#fbebc4,#3a2a12);--gold:light-dark(#9a6200,#f0c060);--goldbg:light-dark(#fbefd0,#33280f);--ok:light-dark(#2f6b2a,#8fd18a);--okbg:light-dark(#e6f2dc,#1c2e18);--soft:light-dark(#f6ecd8,#2c2018);--neg:light-dark(#b3261e,#ff8f80);--negbg:light-dark(#fbe6e2,#3b1d19);--yel:#e8a317;--brown:#4a2511;--cream:#fbe9be}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -99,7 +99,7 @@ main{padding:20px clamp(14px,2.6vw,32px) 60px;max-width:1440px;width:100%}
 .btn:hover{border-color:var(--mut)}.btn.pri{background:var(--red);border-color:var(--red);color:light-dark(#fff5df,#2a1608);font-weight:500}
 .btn.sm{min-height:32px;padding:4px 10px;font-size:13px}.btn.danger{color:var(--neg)}.btn.ghost{border-color:transparent;background:transparent}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:1px}
-input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;min-height:40px;font-size:16px;width:100%}
+input,select,textarea{border:1px solid light-dark(#cdb48c,#5a4330);background:light-dark(#fff,#1b130d);color:var(--ink);border-radius:8px;padding:7px 10px;min-height:40px;font-size:16px;width:100%}
 textarea{min-height:64px}
 .search{max-width:240px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:var(--brown);border-radius:16px;overflow:hidden;margin-bottom:18px;color:var(--cream)}.htext{padding:22px 24px;display:flex;flex-direction:column;gap:6px;justify-content:center}.htext small{color:var(--yel);font-weight:500;letter-spacing:.02em}.htext h1{font-size:clamp(24px,3vw,32px);color:#fff3d6}.htext p{margin:0 0 6px;color:#e6cfa8}.htext b{color:var(--yel)}.htext .btn{background:transparent;color:#fff3d6;border-color:rgba(255,255,255,.3)}.htext .btn.pri{background:var(--yel);border-color:var(--yel);color:#3a1d0a}.hphoto{min-height:200px}@media(max-width:700px){.hero{grid-template-columns:1fr}.hphoto{min-height:150px;order:-1}}
@@ -113,6 +113,7 @@ textarea{min-height:64px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{font-weight:500;color:var(--mut);font-size:13px;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.card tbody tr:not(.grow):nth-child(even) td{background:light-dark(#fdf9f0,#1f1610)}.card tbody tr:not(.grow):hover td{background:var(--goldbg)}
 .grow td{background:var(--soft);font-weight:600;font-size:13px;color:var(--red);padding:6px 8px}
 .r{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mut{color:var(--mut)}.red{color:var(--neg)}.ok{color:var(--ok)}.gold{color:var(--gold)}
@@ -163,20 +164,24 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .ov{position:fixed;inset:0;background:rgba(20,10,5,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
 .ov[hidden]{display:none}
 .mdl{background:var(--card);border-radius:14px;width:min(860px,100%);display:flex;flex-direction:column;max-height:92vh}
-.mdl header{padding:16px 20px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
-#mbody{padding:16px 20px;overflow:auto}
+.mdl header{padding:16px 22px;background:var(--brown);color:#fff3d6;font-size:19px;font-weight:600;font-family:Lora,Georgia,serif;border-radius:14px 14px 0 0}
+#mbody{padding:18px 22px;overflow:auto;background:var(--bg)}
+#mbody h3{background:var(--redbg);color:var(--red);padding:7px 12px;border-radius:8px;font-size:15px!important;margin:12px 0 10px!important}
+#mfoot{background:var(--card);border-radius:0 0 14px 14px}
 #mfoot{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
 #merr{color:var(--neg);font-size:13px;flex-basis:100%}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px;margin-bottom:12px}
-.fld span{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
-.lines{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+.fld span{display:block;font-size:13.5px;color:light-dark(#5c3d24,#d9c2a5);font-weight:500;margin-bottom:4px}
+#mbody .fg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lines{margin-bottom:12px}
 .ln{display:grid;grid-template-columns:minmax(0,3fr) minmax(70px,1fr) minmax(90px,1.3fr) 110px 36px;gap:8px;align-items:center;margin-bottom:6px}
 .ln.h{font-size:12px;color:var(--mut);margin-bottom:2px}
-.setline{background:var(--soft);border-radius:10px;padding:10px;margin-bottom:10px}
+.setline{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--yel);border-radius:6px 12px 12px 6px;padding:12px;margin-bottom:10px}
+.setline .fg{border:0!important;padding:0!important;background:transparent!important}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 4px}
-.calc div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--mut)}
-.calc b{display:block;color:var(--ink);font-size:15px;font-weight:600}
-.pl{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card)}.pl1{display:flex;gap:8px;margin-bottom:8px}.pl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.plr{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}.plr b{color:var(--ink)}
+.calc div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--yel);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut)}
+.calc b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.pl{border:1px solid var(--line);border-left:5px solid var(--yel);border-radius:6px 12px 12px 6px;padding:12px;margin-bottom:10px;background:var(--card)}.pl:nth-child(even){border-left-color:var(--red)}.pl1{display:flex;gap:10px;margin-bottom:10px;align-items:center}.pln{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brown);color:#fff3d6;display:grid;place-items:center;font-weight:600;font-size:14px}.pl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}.plr{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:light-dark(#6b4a2a,#d9c2a5);background:var(--goldbg);border-radius:10px;padding:8px 12px}.plr b{color:var(--ink)}.plr .big{font-size:15px;color:var(--red)}
 .x{width:36px;height:36px;border:0;background:transparent;cursor:pointer;color:var(--neg);font-size:20px;border-radius:6px}
 @media(max-width:600px){.ln{grid-template-columns:1fr 1fr 36px}.ln>:first-child{grid-column:1/-1}.ln.h{display:none}.ln .r{text-align:left!important}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
@@ -621,9 +626,9 @@ function purchaseForm(p){const isNew=!p;openM({col:'purchases',title:p?'Sửa ph
   onChange:(d,f)=>{const m=f.match(/^lines\.(\d+)\.pid$/);if(m){const l=d.lines[+m[1]];l.conv=convOf(S.products[l.pid])}},
   body:d=>{const g=d.lines.reduce((s,l)=>s+num(l.qty)*num(l.cost),0);const paid=p?D.pur[p.id].paid:0;
   const rows=d.lines.map((l,i)=>{const pr=S.products[l.pid];const cv=num(l.conv)>0?num(l.conv):1;const q=num(l.qty)*cv;const unitCost=q?(num(l.qty)*num(l.cost)+(g?num(d.ship)*num(l.qty)*num(l.cost)/g:0))/q:0;
-    return`<div class="pl"><div class="pl1">${sel(`lines.${i}.pid`,l.pid,prodOpts(l.pid),'Sản phẩm')}<button class="x" data-ma="rm" data-path="lines" data-i="${i}" aria-label="Xóa dòng">×</button></div>
+    return`<div class="pl"><div class="pl1"><span class="pln">${i+1}</span>${sel(`lines.${i}.pid`,l.pid,prodOpts(l.pid),'Sản phẩm')}<button class="x" data-ma="rm" data-path="lines" data-i="${i}" aria-label="Xóa dòng">×</button></div>
     <div class="pl2"><label class="fld"><span>Số lượng nhập${pr?' ('+esc(buOf(pr))+')':''}</span>${inp(`lines.${i}.qty`,l.qty,{n:1,al:'Số lượng nhập'})}</label><label class="fld"><span>Đơn giá / ${esc(pr?buOf(pr):'đơn vị nhập')}</span>${inp(`lines.${i}.cost`,l.cost,{n:1,al:'Đơn giá nhập'})}</label><label class="fld"><span>1 ${esc(pr?buOf(pr):'đv nhập')} = ? ${esc(pr?pr.unit||'':'đv bán')}</span>${inp(`lines.${i}.conv`,l.conv,{n:1,al:'Hệ số quy đổi'})}</label>
-    <div class="plr"><span>Thành tiền <b>${fm(num(l.qty)*num(l.cost))}</b></span>${pr?`<span>Vào kho <b>${fm(q)} ${esc(pr.unit||'')}</b></span><span>Giá vốn <b>${fm(unitCost)} đ/${esc(pr.unit||'')}</b></span>`:''}</div></div></div>`}).join('');
+    <div class="plr"><span>Thành tiền <b>${fm(num(l.qty)*num(l.cost))}</b></span>${pr?`<span>Vào kho <b class="big">${fm(q)} ${esc(pr.unit||'')}</b></span><span>Giá vốn <b class="big">${fm(unitCost)} đ/${esc(pr.unit||'')}</b></span>`:''}</div></div></div>`}).join('');
   return`<div class="fg">${fld('Ngày nhập',inp('date',d.date,{t:'date'}))}${fld('Nhập vào kho',sel('wh',d.wh,opts(Object.entries(WH),d.wh)))}${fld('Nhà cung cấp',sel('supplierId',d.supplierId,`<option value="">— Chọn —</option>`+opts(vals('partners').filter(x=>x.role==='ncc').map(x=>[x.id,x.name]),d.supplierId)))}${fld('Phí vận chuyển, bốc xếp',inp('ship',d.ship,{n:1}))}</div>
   <div class="lines">${rows}<button class="btn sm" data-ma="add" data-path="lines" data-tpl='{"pid":"","qty":1,"cost":0,"conv":1}'>+ Thêm dòng</button><p class="mut" style="font-size:13px;margin:8px 0 0">Nhập theo đơn vị bạn mua (kg, lít…). App đổi sang đơn vị thành phẩm (gói, hũ…) theo hệ số, rồi tính giá vốn mỗi gói, đã gồm phí vận chuyển.</p></div>
   <div class="calc"><div>Tiền hàng<b>${fm(g)}</b></div><div>Tổng phiếu<b>${fm(g+num(d.ship))}</b></div><div>Đã trả trước đó<b>${fm(paid)}</b></div><div>Còn nợ<b>${fm(g+num(d.ship)-paid-num(d.payNow))}</b></div></div>
