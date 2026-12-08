@@ -296,6 +296,11 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
 .pult{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14.5px}.pult th{font-size:12.5px;color:var(--mut);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line)}.pult td{padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pult td:nth-child(-n+2){overflow:visible;text-overflow:clip}.pult .r{text-align:right}.pult .c{text-align:center}.pult tbody tr{cursor:pointer}.pult tbody tr:hover{background:var(--goldbg)}.pult .lnk{color:var(--brown);text-decoration:underline dotted}.pult tfoot td{background:var(--goldbg);border-top:2px solid var(--line)}
 @media(max-width:820px){.pnw,.pvfoot{grid-template-columns:1fr}.pvhead{grid-template-columns:repeat(2,1fr)}.pult colgroup,.pult thead{display:none}.pult,.pult tbody,.pult tr,.pult td,.pult tfoot{display:block}.pult tr{padding:8px 0;border-bottom:1px solid var(--line)}.pult td{border:0;padding:2px 6px;text-align:left!important}.pnt colgroup col:nth-child(3){width:44px}}
 .exr{grid-template-columns:minmax(0,1fr) 160px 32px!important}
+.sgbar{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}.sgbar .sgrps{flex:1;margin:0;padding:6px 10px}.sgbar>.btn{flex:none;min-height:40px}
+.sbmain{padding:12px 14px!important}.sbtop{margin-bottom:8px!important}.sbname{min-height:38px!important;font-size:17px!important}.sbtop .btn{min-height:38px}
+.sbtot{padding:8px 12px!important;margin-bottom:8px!important;gap:4px 12px!important}.sbtot .st b{font-size:18px!important}.sbtot .si{padding-top:5px}.sbtot .si input{min-height:30px!important;font-size:14px!important}
+.sbt tr:not(.sbsec) td{height:40px!important;padding-top:4px!important;padding-bottom:4px!important}.sbt td small{display:inline!important;margin-left:6px}.qb{width:24px!important;height:24px!important;font-size:14px!important}.sbt tr.sbsec td{padding:3px 8px!important}
+.scat{padding:12px 14px!important}.scat h2{display:none}.ci{min-height:38px!important;padding:3px 6px!important}.cb{height:28px!important}
 .temr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 120px;gap:8px;align-items:center;margin-bottom:6px}.temr>.mut{font-size:14px}@media(max-width:700px){.temr{grid-template-columns:1fr 1fr}.temr>.mut{grid-column:1/-1}}
 .stt{font-weight:600;font-size:14px;margin-bottom:8px;color:var(--red)}
 @media(max-width:700px){.pf1{grid-template-columns:1fr!important}}
@@ -606,8 +611,7 @@ V.setqua=()=>{
   const row=i=>{const p=P(i.pid);if(!p)return'';const q=num(i.qty);return`<tr><td><b>${esc(p.name)}</b><small>${esc(kitTxt(p)||pspec(p)||'')}</small></td><td class="r"><span class="qty">${RO?`<b>${fm(q)}</b>`:`<button class="qb" data-a="sbQty" data-id="${p.id}" data-d="-1" aria-label="Bớt">−</button><b>${fm(q)}</b><button class="qb" data-a="sbQty" data-id="${p.id}" data-d="1" aria-label="Thêm">+</button>`}</span></td><td class="r mut">${priceOf(p)?fm(priceOf(p)):'–'}</td><td class="r"><b>${fm(q*priceOf(p))}</b></td><td>${RO?'':`<button class="x" data-a="sbRm" data-id="${p.id}" aria-label="Bỏ ${esc(p.name)}">×</button>`}</td></tr>`};
   const sec=(t,rows,emptyTxt)=>`<tr class="sbsec"><td colspan="5">${t}</td></tr>`+(rows||`<tr><td colspan="5" class="mut" style="font-size:13.5px">${emptyTxt}</td></tr>`);
   const dis=RO?'disabled':'';
-  return head('Thiết kế set quà','',tools)+
-  `<div class="sgrps">${chips}</div>
+  return `<div class="sgbar"><div class="sgrps">${chips||'<span class="mut">Chưa có set mẫu.</span>'}</div>${tools}</div>
   <div class="sbuild">
    <div class="card scat"><h2>Chọn món</h2><input placeholder="Tìm sản phẩm…" data-sbq value="${esc(Q.sbq||'')}" id="q-sbq" aria-label="Tìm sản phẩm" style="margin-bottom:8px">${catalog||'<p class="mut">Chưa có sản phẩm. Thêm ở Kho hàng.</p>'}</div>
    <div>
