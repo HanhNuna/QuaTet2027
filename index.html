@@ -274,7 +274,7 @@ const MASS={kg:1000,g:1},VOL={'lít':1000,l:1000,ml:1};
 const dimOf=u=>{u=(u||'').toLowerCase();return MASS[u]?'m':VOL[u]?'v':''};
 const sugConv=p=>{if(!p||!num(p.w))return 0;const bu=(p.buyUnit||'').toLowerCase(),wu=(p.wu||'g').toLowerCase();if(!dimOf(bu)||dimOf(bu)!==dimOf(wu))return 0;const base=MASS[bu]||VOL[bu],w=num(p.w)*(MASS[wu]||VOL[wu]);return Math.floor(base/w*100)/100};
 const BU=['kg','lít','g','ml','gói','chai','hũ','cái'];const SU=['gói','túi','chai','hũ','hộp','cái'];
-const SPLIT=['cuộn','mét','tờ','kg','gói'];const BBU=[['cái','cái (dùng nguyên)'],['chiếc','chiếc (dùng nguyên)'],['bộ','bộ (dùng nguyên)'],['hộp','hộp (dùng nguyên)'],['cuộn','cuộn (cắt chia)'],['mét','mét (cắt chia)'],['tờ','tờ (cắt chia)'],['kg','kg (chia dùng)'],['gói','gói (chia dùng)']];
+const SPLIT=['khổ','tấm','cuộn','mét','tờ','kg','gói'];const BBU=[['cái','cái (dùng nguyên)'],['chiếc','chiếc (dùng nguyên)'],['bộ','bộ (dùng nguyên)'],['hộp','hộp (dùng nguyên)'],['khổ','khổ vải (cắt chia)'],['tấm','tấm (cắt chia)'],['cuộn','cuộn (cắt chia)'],['mét','mét (cắt chia)'],['tờ','tờ (cắt chia)'],['kg','kg (chia dùng)'],['gói','gói (chia dùng)']];
 const bbConv=d=>{const per=num(d.perUse);if(!(per>0))return 0;const L=d.buyUnit==='cuộn'?num(d.rollLen):d.buyUnit==='mét'?1:0;if(!(L>0))return 0;const c=L/per;return d.buyUnit==='cuộn'&&c>=1?Math.floor(c+1e-9):Math.floor(c*100+1e-6)/100};
 const lastCost=pid=>{let best=null;for(const p of vals('purchases'))for(const l of p.lines||[])if(l.pid===pid&&num(l.cost)>0&&(!best||(p.date||'')>=best[0]))best=[p.date||'',num(l.cost)];return best?best[1]:num(S.products[pid]?.estCost)};
 const fmq=x=>(+x||0).toLocaleString('vi-VN',{maximumFractionDigits:2});
