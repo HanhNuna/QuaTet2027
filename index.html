@@ -70,6 +70,7 @@ main{padding:20px clamp(14px,2.6vw,32px) 60px;max-width:1440px;width:100%}
 @media(max-width:800px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:5;padding:10px 10px 6px;border-right:0;border-bottom:0}.brand{padding:0 4px 8px}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}.nav a{margin:0;flex:none}.sync{display:none}}
 </style>
 <style>
+.splash{position:fixed;inset:0;background:var(--yel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:50;color:#4a2511;font-weight:600}.splash[hidden]{display:none}.splash p{margin:0;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--yel)}
 .lwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);width:min(980px,100%);background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(74,37,17,.25)}
 .lphoto{min-height:520px;position:relative}.lphoto span{position:absolute;left:0;right:0;bottom:0;padding:18px 22px;color:#fff3d6;font-family:Lora,Georgia,serif;font-size:18px;background:linear-gradient(transparent,rgba(40,18,6,.85))}
@@ -84,7 +85,8 @@ main{padding:20px clamp(14px,2.6vw,32px) 60px;max-width:1440px;width:100%}
 .ubox b{display:block;font-size:14px}.ubox .btn{margin-top:6px;margin-right:4px}
 @media(max-width:800px){.ubox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 4px 0;padding-top:6px}.ubox .btn{margin:0}}
 </style>
-<div class="login" id="login"><div class="lwrap"><div class="lphoto ph-sets" role="img" aria-label="Các set quà Xuyên Bản"><span>Quà Tết Xuyên Bản · Đặc sản Xứ Tuyên</span></div><form class="lbox" id="lform"><div class="llogo lg-full" role="img" aria-label="Xuyên Bản – Quà Xứ Tuyên"></div><h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Quà Tết Xuyên Bản</h1><p class="mut" style="margin:0;text-align:center">Sổ bán hàng mùa Tết · Chọn vai trò và nhập mật khẩu</p>
+<div class="splash" id="splash"><div class="lg-full" style="width:150px;height:124px" role="img" aria-label="Xuyên Bản"></div><p>Đang mở sổ…</p></div>
+<div class="login" id="login" hidden><div class="lwrap"><div class="lphoto ph-sets" role="img" aria-label="Các set quà Xuyên Bản"><span>Quà Tết Xuyên Bản · Đặc sản Xứ Tuyên</span></div><form class="lbox" id="lform"><div class="llogo lg-full" role="img" aria-label="Xuyên Bản – Quà Xứ Tuyên"></div><h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Quà Tết Xuyên Bản</h1><p class="mut" style="margin:0;text-align:center">Sổ bán hàng mùa Tết · Chọn vai trò và nhập mật khẩu</p>
 <div class="roles"><button type="button" class="role on" data-role="admin"><div><b>Quản trị</b><small>Toàn quyền</small></div></button><button type="button" class="role" data-role="ketoan"><div><b>Kế toán</b><small>Thu chi, nhập hàng, công nợ, hợp đồng, báo cáo</small></div></button><button type="button" class="role" data-role="donghang"><div><b>Đóng hàng</b><small>Lịch giao, đơn cần đóng, tồn kho</small></div></button></div>
 <label class="fld"><span>Mật khẩu</span><span class="pwrap"><input type="password" id="lpw" autocomplete="current-password" required><button type="button" class="eye" data-eye="lpw" aria-label="Hiện mật khẩu" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></span></label>
 <div id="lerr" class="red" style="font-size:13px;min-height:20px;margin:6px 0"></div>
@@ -820,10 +822,13 @@ async function loadAll(){
 }
 let chan=null;
 async function start(){
-  const u=(await db.auth.getUser()).data.user;if(!u){showLogin();return}
+  $('#splash').hidden=false;$('#login').hidden=true;
+  let u=null;try{u=(await db.auth.getUser()).data.user}catch(_){}
+  if(!u){const s=(await db.auth.getSession()).data.session;u=s&&s.user}
+  if(!u){showLogin();return}
   const p=await db.from('profiles').select('role,display_name').eq('user_id',u.id).maybeSingle();
   if(!p.data){await db.auth.signOut();showLogin('Tài khoản chưa được phân vai trò.');return}
-  ROLE=p.data.role;$('#login').hidden=true;$('#app').hidden=false;
+  ROLE=p.data.role;$('#login').hidden=true;$('#splash').hidden=true;$('#app').hidden=false;
   $('#who').textContent=RNAME[ROLE];tick();
   $('#main').innerHTML='<p class="mut">Đang tải dữ liệu…</p>';
   try{await loadAll();$('#sync').textContent='Đã đồng bộ. Dữ liệu cập nhật trực tiếp giữa các máy.'}catch(e){$('#sync').textContent='Không tải được dữ liệu: '+(e.message||e)}
@@ -831,7 +836,7 @@ async function start(){
   if(chan)db.removeChannel(chan);
   chan=db.channel('rec').on('postgres_changes',{event:'*',schema:'public',table:'records'},pl=>{const n=pl.new&&pl.new.col?pl.new:null,o=pl.old||{};if(pl.eventType==='DELETE'){if(S[o.col])delete S[o.col][o.id]}else if(n&&S[n.col]){S[n.col][n.id]={...n.data,id:n.id}}clearTimeout(start.t);start.t=setTimeout(render,150)}).subscribe();
 }
-function showLogin(msg){ROLE=null;$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||''}
+function showLogin(msg){ROLE=null;$('#app').hidden=true;$('#splash').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||''}
 $('#topr').addEventListener('click',async e=>{const b=e.target.closest('[data-u]');if(!b)return;
   if(b.dataset.u==='out'){await db.auth.signOut();if(chan)db.removeChannel(chan);COLS.forEach(c=>S[c]={});showLogin();return}
   openM({title:'Đổi mật khẩu',d:{role:ROLE,pw:'',pw2:''},acts:{},
@@ -839,7 +844,7 @@ $('#topr').addEventListener('click',async e=>{const b=e.target.closest('[data-u]
     save:d=>{if(String(d.pw).length<6)return'Mật khẩu tối thiểu 6 ký tự';if(d.pw!==d.pw2)return'Hai lần nhập không khớp';
       const job=ROLE==='admin'?db.rpc('admin_set_password',{p_role:d.role,p_password:d.pw}):db.auth.updateUser({password:d.pw});
       job.then(r=>toast(r.error?'Chưa đổi được: '+r.error.message:'Đã đổi mật khẩu cho tài khoản '+RNAME[d.role]))}})});
-{const lib=window.supabase;if(!lib){$('#lerr').textContent='Không tải được thư viện kết nối, kiểm tra mạng rồi tải lại trang.'}else{db=lib.createClient(SB_URL,SB_KEY);db.auth.getSession().then(r=>{if(r.data.session)start()})}}
+{const lib=window.supabase;if(!lib){showLogin('Không tải được thư viện kết nối, kiểm tra mạng rồi tải lại trang.')}else{db=lib.createClient(SB_URL,SB_KEY);db.auth.getSession().then(r=>{if(r.data.session)start();else showLogin()},()=>showLogin())}}
 
 }
 </script>
