@@ -954,7 +954,7 @@ A.delProduct=ds=>{if(Q.delp!==ds.id){Q.delp=ds.id;clearTimeout(A.delT);A.delT=se
 A.newTransfer=()=>transferForm();A.editCats=()=>catForm();A.editTransfer=ds=>transferForm(S.transfers[ds.id]);
 A.sbSel=ds=>{SB=clone(S.sets[ds.id]);SBdirty=false;render()};
 A.sbNew=()=>{SB={id:uid(),name:'Set quà mới',items:[],disc:10,price:0,labor:0,note:'',_new:true};SBdirty=true;render()};
-A.sbAdd=ds=>{const it=SB.items.find(i=>i.pid===ds.id);const p=S.products[ds.id];if(it)it.qty=num(it.qty)+1;else{if(isBox(p))SB.items=SB.items.filter(i=>!isBox(S.products[i.pid]));SB.items.push({pid:ds.id,qty:1})}SBdirty=true;render()};
+A.sbAdd=ds=>{const it=SB.items.find(i=>i.pid===ds.id);const p=S.products[ds.id];if(isBox(p)&&!it)Q.sbc=null;if(it)it.qty=num(it.qty)+1;else{if(isBox(p))SB.items=SB.items.filter(i=>!isBox(S.products[i.pid]));SB.items.push({pid:ds.id,qty:1})}SBdirty=true;render()};
 A.sbQty=ds=>{const it=SB.items.find(i=>i.pid===ds.id);if(!it)return;it.qty=num(it.qty)+num(ds.d);if(it.qty<=0)SB.items=SB.items.filter(i=>i!==it);SBdirty=true;render()};
 A.sbRm=ds=>{SB.items=SB.items.filter(i=>i.pid!==ds.id);SBdirty=true;render()};
 A.sbCat=ds=>{Q.sbc=ds.k;Q.sbq='';render()};
