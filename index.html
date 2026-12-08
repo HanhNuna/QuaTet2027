@@ -64,6 +64,7 @@ main{padding:20px clamp(14px,2.6vw,32px) 60px;max-width:1440px;width:100%}
 .tabs a.on{background:var(--card);color:var(--red);border-color:var(--line)}.tabs a:hover{color:var(--ink)}
 .tabs[hidden]{display:none}
 .nav .cnt{margin-left:auto;background:var(--yel);color:#3a1d0a;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px}.nav a.on .cnt{background:#3a1d0a;color:var(--yel)}
+.nav .chev{margin-left:auto;font-size:18px;line-height:1;opacity:.6;transition:transform .2s}.nav .chev.up{transform:rotate(90deg)}.nav .cnt+.chev,.nav .chev+.cnt{margin-left:6px}body.navc .nav .chev{display:none}
 .nav .sub{margin:2px 0 8px 27px;border-left:1px solid rgba(255,255,255,.18);padding-left:8px}.nav .sub a{padding:6px 10px;font-size:14px;color:#dcc39d;margin-bottom:1px}.nav .sub a:hover{color:#fff3d6}.nav .sub a.on{background:rgba(232,163,23,.18);color:var(--yel);font-weight:600}
 .nav .sec{font-size:11.5px;color:#c9a676;margin:14px 10px 4px;letter-spacing:.03em}
 @media(max-width:800px){.nav .sub{display:none}.top{position:static}.crumb{font-size:17px}.clock{display:none}.nav .sec{display:none}}
@@ -289,7 +290,7 @@ const grpOf=v=>GRP.find(g=>g.tabs.some(t=>t[0]===v));
 function drawNav(v){
   const pend=vals('orders').filter(o=>o.status==='Mới'||o.status==='Đang đóng').length;
   $('#nav').innerHTML=GRP.map((g,i)=>{const ok=g.tabs.filter(t=>NAVR[ROLE].includes(t[0]));if(!ok.length)return'';const on=ok.some(t=>t[0]===v);
-    return`${i===1?'<div class="sec">Quy trình bán</div>':i===4?'<div class="sec">Kho và tài chính</div>':''}<a href="#${ok[0][0]}" class="${on?'on':''}" title="${g.t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[g.ic]}</svg><span class="nt">${g.t}</span>${i===1&&pend?`<span class="cnt" title="Đơn chưa đóng xong">${pend}</span>`:''}</a>${ok.length>1?`<div class="sub">${ok.map(([k,t])=>`<a href="#${k}" class="${k===v?'on':''}">${t}</a>`).join('')}</div>`:''}`}).join('');
+    return`${i===1?'<div class="sec">Quy trình bán</div>':i===4?'<div class="sec">Kho và tài chính</div>':''}<a href="#${ok[0][0]}" class="${on?'on':''}" title="${g.t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[g.ic]}</svg><span class="nt">${g.t}</span>${ok.length>1?`<span class="chev ${on?'up':''}" aria-hidden="true">›</span>`:''}${i===1&&pend?`<span class="cnt" title="Đơn chưa đóng xong">${pend}</span>`:''}</a>${ok.length>1&&on?`<div class="sub">${ok.map(([k,t])=>`<a href="#${k}" class="${k===v?'on':''}">${t}</a>`).join('')}</div>`:''}`}).join('');
   const g=grpOf(v),ok=g.tabs.filter(t=>NAVR[ROLE].includes(t[0]));
   $('#tabs').hidden=ok.length<2;
   $('#tabs').innerHTML=ok.map(([k,t])=>`<a href="#${k}" class="${k===v?'on':''}">${t}</a>`).join('');
