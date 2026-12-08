@@ -160,6 +160,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .day.l1{background:var(--goldbg)}.day.l2{background:var(--redbg)}
 .day b{font-size:15px}.day.tet{border-color:var(--red);border-width:2px}
 @media(max-width:600px){.day{min-height:56px;padding:4px}.day .ds{display:none}}
+.sgrps{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-height:190px;overflow:auto}.sgrp{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px;align-items:center}.sgrp+.sgrp{border-top:1px dashed var(--line);padding-top:6px}.sglab{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--brown);white-space:nowrap;overflow:hidden}.sglab small{color:var(--mut);font-weight:400}.sglab .gui{width:16px;height:19px;fill:none;stroke:var(--yel);stroke-width:1.8}.sgch{display:flex;flex-wrap:wrap;gap:6px}
+.sgch .schip{min-width:0;padding:5px 11px;border-radius:999px;display:inline-flex;align-items:baseline;gap:8px}.sgch .schip b{display:inline;font-size:14px}.sgch .schip span{font-size:12.5px}.sgch .schip i{font-style:normal;font-weight:600}.sgch .schip.on{border:2px solid var(--brown);background:var(--goldbg)}
+@media(max-width:700px){.sgrp{grid-template-columns:1fr}}
 .schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .schip{flex:none;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer;min-width:170px}
 .schip b{display:block;font-size:15px}.schip span{font-size:13px;color:var(--mut)}.schip.on{border:2px solid var(--red);background:var(--redbg)}
@@ -585,7 +588,10 @@ V.setqua=()=>{
   const sets=vals('sets').sort((a,b)=>a.name.localeCompare(b.name));const RO=!canW('sets');
   if(!SB||(!S.sets[SB.id]&&!SB._new))SB=sets[0]?clone(sets[0]):null;
   const tools=RO?'':`<button class="btn pri" data-a="sbNew">Tạo set mới</button>`;
-  const chips=sets.map(s=>{const c=setCalc(s.items,s.disc,s.price,null,num(s.labor)+num(s.other));return`<button class="schip ${SB&&SB.id===s.id?'on':''}" data-a="sbSel" data-id="${s.id}"><b>${esc(s.name)}</b><span>${fm(c.price)} đ · lãi ${Math.round(c.nmargin)}%</span></button>`}).join('')+(SB&&SB._new?`<button class="schip on"><b>${esc(SB.name||'Set mới')}</b><span>Chưa lưu</span></button>`:'');
+  const boxOf=st=>{const it=(st.items||[]).find(i=>isBox(S.products[i.pid]));return it?S.products[it.pid].name.replace(/\s*\(.*?\)\s*/g,' ').trim():'Chưa chọn vỏ'};
+  const chip=st=>{const c=setCalc(st.items,st.disc,st.price,null,num(st.labor)+num(st.other));return`<button class="schip ${SB&&SB.id===st.id?'on':''}" data-a="sbSel" data-id="${st.id}" title="${esc(st.name)}"><b>${esc(st.name)}</b><span>${fm(c.price)} · <i class="${c.nmargin<20?'red':'ok'}">${Math.round(c.nmargin)}%</i></span></button>`};
+  const gks=[...new Set(sets.map(boxOf))].sort((a,b)=>(a==='Chưa chọn vỏ')-(b==='Chưa chọn vỏ')||a.localeCompare(b));
+  const chips=gks.map(gk=>`<div class="sgrp"><div class="sglab">${gk==='Chưa chọn vỏ'?'':'<svg class="gui" viewBox="0 0 24 28" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="2.6"/><path d="M3 5 7.6 22h8.8L21 5"/><path d="M4.4 10h15.2M5.7 14.5h12.6M6.9 18.6h10.2"/></svg>'}${esc(gk)} <small>${sets.filter(x=>boxOf(x)===gk).length}</small></div><div class="sgch">${sets.filter(x=>boxOf(x)===gk).map(chip).join('')}</div></div>`).join('')+(SB&&SB._new?`<div class="sgrp"><div class="sglab">Đang tạo</div><div class="sgch"><button class="schip on"><b>${esc(SB.name||'Set mới')}</b><span>chưa lưu</span></button></div></div>`:'');
   if(!SB)return head('Thiết kế set quà','Ghép nông sản với vỏ hộp, app tự tính định lượng, giá bán, giá vốn, lãi và số set đóng được.',tools)+`<div class="card">${emp('Chưa có set quà mẫu',vals('products').length?'Bấm "Tạo set mới" để bắt đầu ghép set.':'Hãy thêm sản phẩm ở Kho hàng trước, rồi quay lại ghép set.',RO?'':'<button class="btn pri" data-a="sbNew">Tạo set mới</button>')}</div>`;
   const k=sbCheck(SB),P=id=>S.products[id];const c=setCalc(SB.items,SB.disc,SB.price,null,num(SB.labor)+num(SB.other));
   const inSet=new Set(SB.items.map(i=>i.pid));
@@ -600,8 +606,8 @@ V.setqua=()=>{
   const row=i=>{const p=P(i.pid);if(!p)return'';const q=num(i.qty);return`<tr><td><b>${esc(p.name)}</b><small>${esc(kitTxt(p)||pspec(p)||'')}</small></td><td class="r"><span class="qty">${RO?`<b>${fm(q)}</b>`:`<button class="qb" data-a="sbQty" data-id="${p.id}" data-d="-1" aria-label="Bớt">−</button><b>${fm(q)}</b><button class="qb" data-a="sbQty" data-id="${p.id}" data-d="1" aria-label="Thêm">+</button>`}</span></td><td class="r mut">${priceOf(p)?fm(priceOf(p)):'–'}</td><td class="r"><b>${fm(q*priceOf(p))}</b></td><td>${RO?'':`<button class="x" data-a="sbRm" data-id="${p.id}" aria-label="Bỏ ${esc(p.name)}">×</button>`}</td></tr>`};
   const sec=(t,rows,emptyTxt)=>`<tr class="sbsec"><td colspan="5">${t}</td></tr>`+(rows||`<tr><td colspan="5" class="mut" style="font-size:13.5px">${emptyTxt}</td></tr>`);
   const dis=RO?'disabled':'';
-  return head('Thiết kế set quà','Ghép nông sản với vỏ hộp, app tự tính định lượng, giá bán, giá vốn, lãi và số set đóng được.',tools)+
-  `<div class="schips">${chips}</div>
+  return head('Thiết kế set quà','',tools)+
+  `<div class="sgrps">${chips}</div>
   <div class="sbuild">
    <div class="card scat"><h2>Chọn món</h2><input placeholder="Tìm sản phẩm…" data-sbq value="${esc(Q.sbq||'')}" id="q-sbq" aria-label="Tìm sản phẩm" style="margin-bottom:8px">${catalog||'<p class="mut">Chưa có sản phẩm. Thêm ở Kho hàng.</p>'}</div>
    <div>
