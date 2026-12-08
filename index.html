@@ -262,6 +262,12 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-s
 .htx2 .tools{margin-top:4px;justify-content:center}.htx2 .hcount{justify-content:center}.htx2 .btn{background:transparent;color:#fff3d6;border-color:rgba(255,243,214,.35)}.htx2 .btn.pri{background:#f2b632;border-color:#f2b632;color:#3a1d0a;font-weight:700}
 .hpic{position:relative;min-height:240px;margin:16px 16px 16px 0;border-radius:14px;overflow:hidden;border:3px solid #f2b632;box-shadow:0 0 0 4px #a3261b,0 0 0 6px #2a140a}.hpic .ph-sets{position:absolute;inset:0;background-size:cover;background-position:center}
 @media(max-width:760px){.hgrid{grid-template-columns:1fr}.hpic{margin:14px 14px 0;min-height:180px;order:-1}.htx2{padding:16px 18px 18px}.hcount .n{font-size:30px}}
+.sbtot{position:sticky;top:64px;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--goldbg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;box-shadow:0 4px 10px rgba(58,26,11,.08)}.sbtot .st span{display:block;font-size:12.5px;color:var(--mut)}.sbtot .st b{font-size:18px;white-space:nowrap}.sbtot .st.big b{font-size:22px}.sbtot .st small{font-size:13px;font-weight:600}.sbtot .st em{font-style:normal;font-size:11px;padding:1px 6px;margin-left:4px;display:inline}
+.sbtot .sti{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px dashed var(--line);padding-top:8px;font-size:13.5px}.sbtot .sti label{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.sbtot .sti input{width:96px;min-height:32px;padding:3px 8px;text-align:right}.sbtot .sti .unitin{width:84px}.sbtot .sti>span{margin-left:auto}
+.sbfoot.one{grid-template-columns:1fr}
+.ctabs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.ctabs button{border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13.5px;border-radius:999px;padding:5px 11px;cursor:pointer}.ctabs button.on{background:var(--brown);border-color:var(--brown);color:#fff7e6;font-weight:600}.ctabs button span{display:inline-block;min-width:18px;border-radius:9px;background:var(--yel);color:#3a1d0a;font-size:11.5px;font-weight:700;margin-left:3px;padding:0 4px}
+.clist{max-height:calc(100vh - 330px);min-height:200px;overflow:auto}
+@media(max-width:700px){.sbtot{grid-template-columns:repeat(2,minmax(0,1fr));top:56px}.sbtot .sti>span{margin-left:0}}
 .temr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 120px;gap:8px;align-items:center;margin-bottom:6px}.temr>.mut{font-size:14px}@media(max-width:700px){.temr{grid-template-columns:1fr 1fr}.temr>.mut{grid-column:1/-1}}
 .stt{font-weight:600;font-size:14px;margin-bottom:8px;color:var(--red)}
 @media(max-width:700px){.pf1{grid-template-columns:1fr!important}}
@@ -527,8 +533,10 @@ V.lichgiao=()=>{
 };
 
 let SB=null,SBdirty=false;
+const catIdx=p=>{const a=CATS[p.group]||[];const i=a.indexOf(p.cat);return i<0?99:i};
+const sbOrd=(a,b)=>{const P=x=>S.products[x.pid]||{};const pa=P(a),pb=P(b),r=x=>isBox(x)?0:x.group==='hang'?1:2;return r(pa)-r(pb)||catIdx(pa)-catIdx(pb)||(pa.name||'').localeCompare(pb.name||'')};
 function sbCheck(d){
-  const its=(d.items||[]).filter(i=>S.products[i.pid]&&num(i.qty)>0);const P=i=>S.products[i.pid];
+  const its=(d.items||[]).filter(i=>S.products[i.pid]&&num(i.qty)>0).sort(sbOrd);const P=i=>S.products[i.pid];
   const boxes=its.filter(i=>isBox(P(i))),core=its.filter(i=>P(i).group==='hang'),c=setCalc(its,d.disc,d.price,null,num(d.labor)+num(d.other));
   let g=0,ml=0;for(const i of core){g+=gramOf(P(i),num(i.qty));ml+=mlOf(P(i),num(i.qty))}
   let can=Infinity,neck=null;for(const i of its){const k=Math.floor(Math.max(0,D.stock[i.pid]||0)/num(i.qty));if(k<can){can=k;neck=P(i)}}
@@ -555,8 +563,12 @@ V.setqua=()=>{
   const inSet=new Set(SB.items.map(i=>i.pid));
   const fq=(Q.sbq||'').toLowerCase();
   const allCats=g=>[...new Set([...(CATS[g]||[]),...vals('products').filter(p=>p.group===g).map(p=>p.cat||'Chưa phân loại')])];
-  const catalog=[['kit',['Giỏ hoàn thiện']],['hang',allCats('hang')],['baobi',allCats('baobi')],['vattu',allCats('vattu')]].map(([g,cs])=>cs.map(cat=>{const ps=vals('products').filter(p=>p.group===g&&(g==='kit'||(p.cat||'Chưa phân loại')===cat)&&(!fq||p.name.toLowerCase().includes(fq))).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)return'';
-    return`<div class="ccat">${esc(cat)}</div>`+ps.map(p=>`<div class="citem ${inSet.has(p.id)?'in':''}"><div><b>${esc(p.name)}</b><small>${priceOf(p)?fm(priceOf(p))+' đ':'<span class="gold">chưa có giá</span>'} · tồn ${fm(D.stock[p.id])}</small></div>${RO?'':`<button class="btn sm" data-a="sbAdd" data-id="${p.id}" aria-label="Thêm ${esc(p.name)}">${inSet.has(p.id)?'+1':'+'}</button>`}</div>`).join('')}).join('')).join('');
+  const tabs=[['kit','Giỏ hoàn thiện',p=>p.group==='kit'],...allCats('hang').map(c=>['h:'+c,c,p=>p.group==='hang'&&(p.cat||'Chưa phân loại')===c]),['baobi','Vỏ, trang trí',p=>p.group==='baobi'],['vattu','Vật tư',p=>p.group==='vattu']].map(t=>[...t,vals('products').filter(t[2])]).filter(t=>t[3].length);
+  if(!tabs.some(t=>t[0]===Q.sbc))Q.sbc=(k.boxes.length?tabs.find(t=>t[0].startsWith('h:')):tabs[0])?.[0]||tabs[0]?.[0];
+  const cur=tabs.find(t=>t[0]===Q.sbc);const nIn=t=>t[3].filter(p=>inSet.has(p.id)).length;
+  const list=fq?vals('products').filter(p=>p.name.toLowerCase().includes(fq)):(cur?cur[3]:[]);
+  const citem=p=>`<div class="citem ${inSet.has(p.id)?'in':''}"><div><b>${esc(p.name)}</b><small>${priceOf(p)?fm(priceOf(p))+' đ':'<span class="gold">chưa có giá</span>'} · tồn ${fm(D.stock[p.id])}${inSet.has(p.id)?` · <b class="ok">đã có ${fm(SB.items.find(x=>x.pid===p.id).qty)}</b>`:''}</small></div>${RO?'':`<button class="btn sm" data-a="sbAdd" data-id="${p.id}" aria-label="Thêm ${esc(p.name)}">${inSet.has(p.id)?'+1':'+ Thêm'}</button>`}</div>`;
+  const catalog=`<div class="ctabs">${tabs.map(t=>`<button class="${!fq&&Q.sbc===t[0]?'on':''}" data-a="sbCat" data-k="${esc(t[0])}">${esc(t[1])}${nIn(t)?` <span>${nIn(t)}</span>`:''}</button>`).join('')}</div><div class="clist">${[...list].sort((a,b)=>GORD.indexOf(a.group)-GORD.indexOf(b.group)||catIdx(a)-catIdx(b)||a.name.localeCompare(b.name)).map(citem).join('')||'<p class="mut">Không có món nào.</p>'}</div>`;
   const row=i=>{const p=P(i.pid);if(!p)return'';const q=num(i.qty);return`<tr><td><b>${esc(p.name)}</b><small>${esc(kitTxt(p)||pspec(p)||'')}</small></td><td class="r"><span class="qty">${RO?`<b>${fm(q)}</b>`:`<button class="qb" data-a="sbQty" data-id="${p.id}" data-d="-1" aria-label="Bớt">−</button><b>${fm(q)}</b><button class="qb" data-a="sbQty" data-id="${p.id}" data-d="1" aria-label="Thêm">+</button>`}</span></td><td class="r mut">${priceOf(p)?fm(priceOf(p)):'–'}</td><td class="r"><b>${fm(q*priceOf(p))}</b></td><td>${RO?'':`<button class="x" data-a="sbRm" data-id="${p.id}" aria-label="Bỏ ${esc(p.name)}">×</button>`}</td></tr>`};
   const sec=(t,rows,emptyTxt)=>`<tr class="sbsec"><td colspan="5">${t}</td></tr>`+(rows||`<tr><td colspan="5" class="mut" style="font-size:13.5px">${emptyTxt}</td></tr>`);
   const dis=RO?'disabled':'';
@@ -567,27 +579,23 @@ V.setqua=()=>{
    <div>
     <div class="card sbmain">
      <div class="sbtop"><input class="sbname" data-sbf="name" value="${esc(SB.name)}" placeholder="Tên set quà" aria-label="Tên set quà" ${dis}>${RO?'':`<button class="btn pri" data-a="sbSave">${SB._new?'Lưu set mới':SBdirty?'Lưu thay đổi':'✓ Đã lưu'}</button>${SBdirty&&!SB._new?'<button class="btn ghost" data-a="sbUndo">Bỏ thay đổi</button>':''}${SB._new?'':`<button class="btn" data-a="sbDup">Nhân bản</button>`}${!SB._new&&ROLE==='admin'?`<button class="btn danger" data-a="sbDel">${SB._del?'Bấm lần nữa để xóa':'Xóa'}</button>`:''}`}</div>
+     <div class="sbtot">
+      <div class="st"><span>Giá lẻ cộng dồn</span><b>${fm(c.list)}</b></div>
+      <div class="st big"><span>Giá bán set</span><b>${fm(c.price)}</b></div>
+      <div class="st"><span>Giá thành 1 set ${SB.items.some(i=>D.est&&D.est[i.pid])?'<em class="tag gold">dự kiến</em>':''}</span><b>${fm(c.full)}</b></div>
+      <div class="st big"><span>Lãi 1 set</span><b class="${c.net<0?'red':'ok'}">${fm(c.net)} <small>${Math.round(c.nmargin)}%</small></b></div>
+      <div class="sti"><label>Chiết khấu <span class="unitin"><input type="number" step="any" data-sbf="disc" value="${num(SB.disc)}" aria-label="Chiết khấu %" ${dis}><b>%</b></span></label><label>Chốt giá <input type="number" step="1000" data-sbf="price" value="${num(SB.price)||''}" placeholder="${fm(c.auto)}" aria-label="Giá bán chốt" ${dis}></label><label>Công đóng <input type="number" step="500" data-sbf="labor" value="${num(SB.labor)||''}" placeholder="0" ${dis}></label><label>Ship, khác <input type="number" step="500" data-sbf="other" value="${num(SB.other)||''}" placeholder="0" ${dis}></label><span class="mut">Hàng + vỏ + vật tư: <b>${fm(c.goods)}</b></span></div>
+     </div>
      <table class="sbt"><thead><tr><th>Món trong set</th><th class="r">Số lượng</th><th class="r">Giá lẻ</th><th class="r">Thành tiền</th><th></th></tr></thead><tbody>
       ${sec('Vỏ đựng',k.boxes.map(row).join(''),'Chọn 1 giỏ hoàn thiện, giỏ hoặc làn ở cột bên trái.')}
-      ${sec(`Nông sản · ${k.core.length} món`,k.core.map(row).join(''),'Thêm nông sản ở cột bên trái.')}
+      ${sec(`Nông sản · ${k.core.length} món`,k.core.sort(sbOrd).map(row).join(''),'Thêm nông sản ở cột bên trái.')}
       ${SB.items.filter(i=>P(i.pid)&&isPk(P(i.pid).group)&&!isBox(P(i.pid))).length?sec('Trang trí, giấy nhún, thiệp…',SB.items.filter(i=>P(i.pid)&&isPk(P(i.pid).group)&&!isBox(P(i.pid))).map(row).join('')):''}
      </tbody></table>
-     <div class="sbfoot">
+     <div class="sbfoot one">
       <div class="sbinfo">
        <div class="sbmeta"><span>Định lượng <b>${fmW(k.g,k.ml)}</b></span><span>Đóng được theo tồn <b>${fm(k.can)} set</b></span></div>
        ${k.W.length?`<div class="warns">${k.W.map(([t,m])=>`<p class="${t}">${t==='red'?'✕':'!'} ${esc(m)}</p>`).join('')}</div>`:`<div class="warns"><p class="ok">✓ Set hợp lệ: có vỏ đựng, đủ giá, lãi ổn.</p></div>`}
        <label class="fld"><span>Ghi chú (màu vỏ, kiểu buộc, thiệp…)</span><input data-sbf="note" value="${esc(SB.note||'')}" ${dis}></label>
-      </div>
-      <div class="sbsum">
-       <div><span>Giá lẻ cộng dồn</span><b>${fm(c.list)}</b></div>
-       <div><span>Chiết khấu <span class="unitin pc"><input type="number" step="any" data-sbf="disc" value="${num(SB.disc)}" aria-label="Chiết khấu %" ${dis}><b>%</b></span></span><b class="mut">−${fm(c.list-c.auto)}</b></div>
-       <div class="big"><span>Giá bán set</span><b>${fm(c.price)}</b></div>
-       <div class="ovr"><span>Chốt giá khác</span><input type="number" step="1000" data-sbf="price" value="${num(SB.price)||''}" placeholder="${fm(c.auto)}" aria-label="Giá bán chốt" ${dis}></div>
-       <div><span>Hàng + vỏ + vật tư ${SB.items.some(i=>D.est&&D.est[i.pid])?'<span class="tag gold">dự kiến</span>':''}</span><b>${fm(c.goods)}</b></div>
-       <div><span>+ Công đóng / set</span><input class="sin" type="number" step="500" data-sbf="labor" value="${num(SB.labor)||''}" placeholder="0" aria-label="Công đóng mỗi set" ${dis}></div>
-       <div><span>+ Ship, chi phí khác / set</span><input class="sin" type="number" step="500" data-sbf="other" value="${num(SB.other)||''}" placeholder="0" aria-label="Chi phí khác mỗi set" ${dis}></div>
-       <div class="big"><span>Giá thành 1 set</span><b>${fm(c.full)}</b></div>
-       <div class="big"><span>Lãi 1 set</span><b class="${c.net<0?'red':'ok'}">${fm(c.net)} · ${Math.round(c.nmargin)}%</b></div>
       </div>
      </div>
      ${RO?'<p class="mut" style="font-size:13px">Chỉ tài khoản Quản trị được sửa set quà mẫu.</p>':''}
@@ -949,7 +957,8 @@ A.sbNew=()=>{SB={id:uid(),name:'Set quà mới',items:[],disc:10,price:0,labor:0
 A.sbAdd=ds=>{const it=SB.items.find(i=>i.pid===ds.id);const p=S.products[ds.id];if(it)it.qty=num(it.qty)+1;else{if(isBox(p))SB.items=SB.items.filter(i=>!isBox(S.products[i.pid]));SB.items.push({pid:ds.id,qty:1})}SBdirty=true;render()};
 A.sbQty=ds=>{const it=SB.items.find(i=>i.pid===ds.id);if(!it)return;it.qty=num(it.qty)+num(ds.d);if(it.qty<=0)SB.items=SB.items.filter(i=>i!==it);SBdirty=true;render()};
 A.sbRm=ds=>{SB.items=SB.items.filter(i=>i.pid!==ds.id);SBdirty=true;render()};
-A.sbSave=()=>{if(!SB.name.trim()){toast('Đặt tên cho set');return}if(!SB.items.length){toast('Set chưa có món nào');return}const{_new,_del,...o}=SB;save('sets',o);SB=clone(o);SBdirty=false;toast('Đã lưu set '+o.name);render()};
+A.sbCat=ds=>{Q.sbc=ds.k;Q.sbq='';render()};
+A.sbSave=()=>{if(!SB.name.trim()){toast('Đặt tên cho set');return}if(!SB.items.length){toast('Set chưa có món nào');return}SB.items.sort(sbOrd);const{_new,_del,...o}=SB;save('sets',o);SB=clone(o);SBdirty=false;toast('Đã lưu set '+o.name);render()};
 A.sbDup=()=>{SB={...clone(SB),id:uid(),name:SB.name+' (bản sao)',_new:true};SBdirty=true;render()};
 A.sbUndo=()=>{SB=clone(S.sets[SB.id]);SBdirty=false;render()};
 A.sbDel=()=>{if(!SB._del){SB._del=true;render();return}del('sets',SB.id);SB=null;SBdirty=false;toast('Đã xóa set')};
