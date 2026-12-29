@@ -1070,12 +1070,23 @@ async function pdfFromFrame(f,name){if(!f)return;const w=f.contentWindow,doc=f.c
    for(let y=0,pg=0;y<cv2.height;y+=pxPerPage,pg++){const h=Math.min(pxPerPage,cv2.height-y);if(h<40&&pg)break;const c=document.createElement('canvas');c.width=cv2.width;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,h);x.drawImage(cv2,0,y,cv2.width,h,0,0,cv2.width,h);if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,PW,h*PW/cv2.width)}
    const fn=String(name||'phieu').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf';pdf.save(fn);toast('Đã lưu file '+fn)}
   catch(e){try{doc.body.classList.remove('pdfing')}catch(_){}toast('Không tạo được PDF (kiểm tra mạng). Mở hộp in: chọn "Lưu dưới dạng PDF"');try{w.print()}catch(_){}}}
+async function imgFromFrame(f,name){if(!f)return;const w=f.contentWindow,doc=f.contentDocument;toast('Đang tạo ảnh…');
+  try{if(!w.html2canvas)await loadJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',w);
+   doc.body.classList.add('pdfing');if(doc.fonts&&doc.fonts.ready)await doc.fonts.ready;const el=doc.querySelector('.page');
+   const cv=await w.html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});doc.body.classList.remove('pdfing');
+   const tr=trimCanvas(cv);const fn=String(name||'phieu').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.png';
+   const blob=await new Promise(r=>tr.toBlob(r,'image/png'));if(!blob)throw 0;
+   const file=window.File?new File([blob],fn,{type:'image/png'}):null;
+   if(file&&navigator.canShare&&/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});toast('Đã tạo ảnh '+fn);return}catch(e){if(e&&e.name==='AbortError')return}}
+   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Đã lưu ảnh '+fn)}
+  catch(e){try{doc.body.classList.remove('pdfing')}catch(_){}toast('Không tạo được ảnh (kiểm tra mạng rồi thử lại)')}}
 const ckOrder=o=>{const cu=S.partners[o.customerId];return qrInfo(o.code+' '+(String(o.dRecv||'').split(/[–—\-,]|\d/)[0].trim()||cu?.name||''))};
 function openDoc(o,extra={}){const html=docHtml(o);const back=extra.back||null;const prev=back||(M&&M.isDoc?M.back:M)||null;
   openM({back:prev,isDoc:1,title:o.title+(o.code?' '+o.code:''),wide:1,d:{},body:()=>`<div class="docw"><iframe id="docf" class="docf" title="Xem phiếu" srcdoc="${esc(html)}"></iframe></div>`,
-   foot:()=>`${back?`<button class="btn" data-ma="dBack">← ${extra.backLabel||'Quay lại sửa'}</button>`:''}${(extra.btns||'')}<button class="btn" data-ma="dPdf">⬇ Tải PDF</button><button class="btn pri" data-ma="dPrint">🖨 In</button>${ROLE==='admin'?'<button class="btn ghost" data-ma="dShop" title="Tên, hotline, số tài khoản in trên phiếu">Thông tin in</button>':''}`,
+   foot:()=>`${back?`<button class="btn" data-ma="dBack">← ${extra.backLabel||'Quay lại sửa'}</button>`:''}${(extra.btns||'')}<button class="btn" data-ma="dPdf">⬇ Tải PDF</button><button class="btn" data-ma="dImg" title="Ảnh PNG để gửi khách qua Zalo, Messenger">🖼 Tải ảnh</button><button class="btn pri" data-ma="dPrint">🖨 In</button>${ROLE==='admin'?'<button class="btn ghost" data-ma="dShop" title="Tên, hotline, số tài khoản in trên phiếu">Thông tin in</button>':''}`,
    acts:{dPrint:()=>{const f=$('#docf');try{f.contentWindow.focus();f.contentWindow.print()}catch(_){const w=open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}}return'keep'},
     dPdf:()=>{pdfFromFrame($('#docf'),extra.pdfName||fileName((o.file||o.title)+(o.code?'_'+o.code:'')));return'keep'},
+    dImg:()=>{imgFromFrame($('#docf'),extra.pdfName||fileName((o.file||o.title)+(o.code?'_'+o.code:'')));return'keep'},
     dBack:()=>{M=back;drawM()},
     dShop:()=>{const cur=M;shopForm(()=>{M=cur;openDoc(extra.rebuild?extra.rebuild():o,extra)})},
     ...(extra.acts||{})}})}
